@@ -15,13 +15,26 @@ tags:
 > [!info] Active
 > Implementation plan. Not in the code yet. Extends the AWS hop in [SQS FIFO Approach](SQS%20FIFO%20Approach.md). Choice of topic vs dedicated queue: [ADR-0014 Azure Topic Sessions For Internal FIFO](../decisions/ADR-0014%20Azure%20Topic%20Sessions%20For%20Internal%20FIFO.md).
 
-**Summary**: Azure IO Hub Service uses Service Bus, not SQS. `InternalEventProducer.create(SERVICEBUS)` throws today, so ClientDLT, register-resume, and regular-start copies never reach the sagas. Plan: send the same Internal events onto the existing session-enabled topic (`sessionId` = wallet group, `destinations` = hub only). Floci-az can emulate Service Bus with sessions if AMQP is on. Local override gets `inv-floci-az` plus an Atom-API init script (floci-az has no `ready.d` hooks) and temporarily points every NestAwsCqrs microservice at Service Bus.
+**Summary**: Iterative rollout. **Release 1** ships SNS/SQS Internal FIFO only; Azure and RabbitMQ keep public-event sagas so this branch does not break those brokers. **Release 2** adds the Azure Internal hop on the existing session-enabled topic (`sessionId` = wallet group, `destinations` = hub only). **RabbitMQ never gets Internal FIFO.** Floci-az and the all-MS Service Bus switch belong to release 2.
 
 **Sources**: `shared-modules/NestAwsCqrs/src/broker/InternalEventProducer.ts`, `shared-modules/NestAwsCqrs/src/broker/aws/InternalSQSProducer.ts`, `shared-modules/NestAwsCqrs/src/broker/azure/ServiceBusProducer.ts`, `shared-modules/NestAwsCqrs/src/broker/azure/ServiceBusConsumer.ts`, `shared-modules/NestAwsCqrs/src/NestAwsCqrs.ts`, `shared-modules/NestAwsCqrs/src/NestAwsService.ts`, `shared-modules/Events/EventsConstants.ts`, `apps/hub-service/src/organisation-provisioning/application/hub-internal-events.ts`, `apps/hub-service/src/organisation-provisioning/domain/events/publish-internal-event.base.handler.ts`, `docker-compose.override.yml`, [floci-az Service Bus](https://floci.io/floci-az/services/service-bus/), [SQS FIFO Approach](SQS%20FIFO%20Approach.md), [ADR-0011 FIFO Per-Wallet Chain Without Hold](../decisions/ADR-0011%20FIFO%20Per-Wallet%20Chain%20Without%20Hold.md).
 
 **Last updated**: 2026-12-03
 
 ---
+
+## Rollout
+
+| Release | Brokers | Anchoring path |
+| --- | --- | --- |
+| 1 (this branch) | SNS/SQS | Internal copy, wallet `MessageGroupId` |
+| 1 | Azure, RabbitMQ | Public events, no Internal send. Azure `sessionId` stays `aggregateId`. RabbitMQ has no group. |
+| 2 | Azure | Internal copy on the existing topic, `sessionId` = wallet group |
+| never | RabbitMQ | Public events only |
+
+Copy handlers send only when Internal FIFO is on for that broker. Sagas accept Internal always, and accept the **public** twin only when Internal FIFO is off. Without that guard, SNS/SQS would run the chain twice (public on the command queue + Internal copy). `StoreDealAnchorRegistryCommand` must not `HubInternalEvents.send` when Internal FIFO is off: run `RunDocumentProvisioningCommand` in process (the path before the Internal hop).
+
+Release 1 helper is `snssqs` only. Release 2 extends it to `snssqs` + `servicebus`. RabbitMQ stays out of the helper.
 
 ## Gap
 
@@ -44,7 +57,19 @@ Sagas run only on the **command** subscription (`executeCommandHandlers`, source
 
 Do not reuse `ServiceBusProducer.publish` for Internal send: it swallows errors. Parked-document send must throw so `InternalQueueSendError` can redeliver.
 
-## Build list
+## Release 1 build list (SNS/SQS only)
+
+Ship with the AWS Internal hop. Azure/RabbitMQ must not throw in the copy handler.
+
+1. Helper: Internal FIFO is on only for `snssqs`.
+2. `PublishInternalEventBaseHandler`: send only when the helper is on; still apply mapping/portfolio stops; return otherwise.
+3. Sagas (`ClientDltProvisioningSaga`, `StoreDealAnchorRegistrySaga`, `document-provisioning-requested`, `TransactionsSagas.syncDocument`): Internal always; public twin only when the helper is off.
+4. `StoreDealAnchorRegistryCommand`: in-process `RunDocumentProvisioningCommand` when the helper is off.
+5. Tests: SNS/SQS Internal only; SERVICEBUS and RABBITMQ public, no send.
+
+Do not build `InternalServiceBusProducer` in this release. `InternalEventProducer` may keep throwing for Azure/RabbitMQ; send is not called.
+
+## Release 2 build list (Azure Internal)
 
 1. **`InternalServiceBusProducer`** (`shared-modules/NestAwsCqrs/src/broker/azure/`). Same `toBrokerMessage` as `InternalSQSProducer` (sets `meta.createdAt`). Native body. Throw on send failure. Keep one sender.
 
@@ -52,7 +77,7 @@ Do not reuse `ServiceBusProducer.publish` for Internal send: it swallows errors.
 
 3. **`HubInternalEvents.resolve`**: on SERVICEBUS pass topic, namespace, connection string. AWS path stays `queueUrl` + `endpoint`.
 
-4. **`PublishInternalEventBaseHandler`**: also set `internal.context.messageGroupId`.
+4. **`PublishInternalEventBaseHandler`**: also set `internal.context.messageGroupId`. Helper includes `servicebus`.
 
 5. **`EventToMSMap`** hub-only keys (classes stay in hub-service):
    - `ClientDLTTransactionInternal`
@@ -63,9 +88,9 @@ Do not reuse `ServiceBusProducer.publish` for Internal send: it swallows errors.
 
 6. **Emulator-capable clients**: if `AZ_SERVICE_BUS_CONNECTION_STRING` is set (config or `process.env`) use `fromConnectionString`; else `DefaultAzureCredential` + `{namespace}.servicebus.windows.net`. Used by producer, consumer, admin client, Internal send. Do not log the value.
 
-7. **Tests**: factory SERVICEBUS vs RabbitMQ; sessionId / messageId / destinations / native body / rethrow; HubInternalEvents Azure target; `context.messageGroupId`; EventToMSMap.
+7. **Tests**: factory SERVICEBUS vs RabbitMQ; sessionId / messageId / destinations / native body / rethrow; HubInternalEvents Azure target; `context.messageGroupId`; EventToMSMap. Azure sagas Internal-only; RabbitMQ still public.
 
-## Local: floci-az
+## Local: floci-az (release 2)
 
 [floci-az Service Bus](https://floci.io/floci-az/services/service-bus/) implements sessions (`RequiresSession`, `acceptNextSession`, FIFO within a session). Default `mocked: true` is management-only — **no AMQP**. Real broker: `FLOCI_AZ_SERVICES_SERVICE_BUS_MOCKED=false`, `START_ON_BOOT=true`, publish 4577 / 5673 / 5674, mount Docker socket.
 
@@ -75,7 +100,7 @@ Tracked script: `inveniam.io/dev-tools/inv-floci-az/01-inveniam-servicebus.py`. 
 
 `docker-compose.override.yml` is gitignored (same as `inv-floci`). Add service `inv-floci-az` there. Connection string for apps: `Endpoint=sb://inv-floci-az:5673;…;UseDevelopmentEmulator=true`. Loopback-only published ports.
 
-## Temporary all-MS switch
+## Temporary all-MS switch (release 2)
 
 While testing Azure, every NestAwsCqrs service that today merges `x-floci-broker` (`BROKER_TYPE: snssqs`) switches to `x-floci-az-broker` (`BROKER_TYPE: servicebus`) plus that MS’s subscription names. Keep the AWS YAML anchors in the file so revert is a merge-key swap.
 
@@ -85,7 +110,7 @@ Postgres stays `inv-db`. Do not point DefaultAzureCredential or `az` at public A
 
 ## Out of scope
 
-- RabbitMQ Internal send.
+- RabbitMQ Internal send (never).
 - New Azure queues, Terraform, or helm entity changes (topic already session-enabled in prod).
 - Holding the start message until the webhook (same as AWS: chain runs inside the handler; session lock renews via `azure.sessionLockTime`).
 - Making public `ServiceBusProducer.publish` start throwing.

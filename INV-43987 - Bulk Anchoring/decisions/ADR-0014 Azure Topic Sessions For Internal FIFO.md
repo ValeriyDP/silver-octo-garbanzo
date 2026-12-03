@@ -31,7 +31,9 @@ Two Azure shapes were on the table: a new hub-only queue (mirrors AWS direct sen
 
 ## Decision
 
-Publish Internal events onto the **existing Service Bus topic**.
+**Rollout.** Release 1: Internal FIFO on SNS/SQS only; Azure and RabbitMQ stay on public-event sagas (copy handlers do not send). Release 2: Azure joins Internal FIFO. RabbitMQ never gets an Internal producer.
+
+Release 2: publish Internal events onto the **existing Service Bus topic**.
 
 - `sessionId` = the same wallet group AWS uses (`anchoring:identity:{portfolioId}` / `anchoring:org:{organisationId}`).
 - `messageId` = the AWS `MessageDeduplicationId` (informational unless the entity has duplicate detection; do not depend on it for the first slice).
@@ -48,13 +50,14 @@ Local emulator: floci-az Service Bus with `mocked: false`. Connection string wit
 
 - **Dedicated hub Service Bus queue + consumer** — closer to AWS `SendMessage`. Needs a new Azure entity, helm/Terraform, and a second consumer path. Rejected to keep infrastructure unchanged.
 - **Set `messageGroupId` on the public event and skip the Internal copy** — data room (and other publishers) set the public group. Hub cannot regroup `HubDocumentSyncingRequestedEvent` (hub + metachain) or `HubSymbolRegisteringSucceededEvent` (deals and others) without reordering those consumers. Same reason ADR-0011 uses Internal twins.
-- **RabbitMQ Internal send** — local RabbitMQ has no per-wallet group and no stable queue. Stays a throw.
+- **RabbitMQ Internal send** — no per-wallet group and no stable queue. Never built. Public sagas stay.
+- **Azure Internal in the same release as SNS/SQS** — rejected. First ship must not throw on Azure copy handlers. Public-event fallback is the release-1 bridge.
 
 ## Consequences
 
 - **Positive**: Azure FIFO uses the same Internal events, group ids, and sagas as AWS. No new Azure entities. Existing session receivers already serialise by `sessionId`.
 - **Negative / trade-offs**: Both hub subscriptions receive the copy; event path is log-only noise. Topic duplicate detection may be off, so `messageId` is not AWS FIFO dedup. `ServiceBusProducer` still swallows public publish errors. floci-az has no init hooks; local topology is a compose one-shot against the Atom API.
-- **Follow-ups / open threads**: Temporary all-MS local switch off SNS/SQS; `inv-cron` cannot follow (SNS-only plugin). Revert is a YAML merge-key swap. Holding until webhook is unchanged from AWS.
+- **Follow-ups / open threads**: Release 1 helper is `snssqs` only (sagas + copy + parked-doc in-process). Release 2 flips the helper to include `servicebus` and adds `InternalServiceBusProducer`. RabbitMQ stays on the public path. Temporary all-MS local switch is release 2; `inv-cron` cannot follow (SNS-only plugin).
 
 ## Affected code
 

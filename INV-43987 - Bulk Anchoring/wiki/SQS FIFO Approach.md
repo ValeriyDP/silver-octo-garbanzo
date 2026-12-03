@@ -426,9 +426,13 @@ A stopped THE HUB, or a write that comes back 503, is not a final failure. `conn
 
 Out of this slice: a manual sync that signs with a portfolio identity wallet. That write has to use `anchoring:identity:{portfolioId}` or it races client-deal writes on the same wallet. Which wallet a manual sync signs with is [Open Questions](Open%20Questions.md) #3. Also out: the nonce failure in [Open Questions](Open%20Questions.md) #12.
 
-## Azure
+## Azure and RabbitMQ
 
-`InternalEventProducer` throws on `SERVICEBUS`. The AWS Internal hop does not run on Azure IO Hub Service. Plan: same Internal events on the existing session-enabled topic. [Azure Service Bus FIFO](Azure%20Service%20Bus%20FIFO.md), [ADR-0014](../decisions/ADR-0014%20Azure%20Topic%20Sessions%20For%20Internal%20FIFO.md).
+Iterative rollout ([Azure Service Bus FIFO](Azure%20Service%20Bus%20FIFO.md), [ADR-0014](../decisions/ADR-0014%20Azure%20Topic%20Sessions%20For%20Internal%20FIFO.md)):
+
+- **Release 1**: SNS/SQS Internal FIFO only. Azure and RabbitMQ sagas listen to the public events; copy handlers do not send. Shipping this branch must not throw on Service Bus.
+- **Release 2**: Azure Internal hop on the existing topic (`sessionId` = wallet group).
+- **Never**: RabbitMQ Internal send.
 
 ## Related pages
 
