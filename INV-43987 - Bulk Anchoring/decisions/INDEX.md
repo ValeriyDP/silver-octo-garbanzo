@@ -1,6 +1,6 @@
 ---
 name: Decision register
-date: 2026-11-11T14:50:00.000Z
+date: 2026-12-03T12:08:00.000Z
 tags:
   - bulk-anchoring
   - inv-43987
@@ -43,8 +43,9 @@ Knowledge (how it works, how-tos) lives in [wiki/index](../wiki/index.md). Cross
 | [ADR-0011](ADR-0011%20FIFO%20Per-Wallet%20Chain%20Without%20Hold.md) | FIFO Per-Wallet Chain Without Hold | hub-service | Accepted (active; interim serialiser) | 2026-11-16 |
 | [ADR-0012](ADR-0012%20Durable%20Workflows%20Engine.md) | Durable Workflows Engine | hub-service | Proposed (active; blocked on upgrade) | 2026-11-16 |
 | [ADR-0013](ADR-0013%20Hybrid%20Workflows%20Over%20Hub%20Queue.md) | Hybrid Workflows Over Hub Queue | hub-service | Proposed (active; target architecture) | 2026-11-16 |
+| [ADR-0014](ADR-0014%20Azure%20Topic%20Sessions%20For%20Internal%20FIFO.md) | Azure Topic Sessions For Internal FIFO | hub-service, NestAwsCqrs | Accepted (active; Azure hop) | 2026-12-03 |
 
-ADR-0011, ADR-0012 and ADR-0013 belong to the **active** line, not the on-hold Postgres bucket (ADR-0001…ADR-0010). The direction: THE HUB owns nonce-safety (`wallet_tx_jobs`); ADR-0011 FIFO is the interim per-wallet serialiser on NestJS 8; ADR-0012 names durable workflows as the engine (blocked on a NestJS/cqrs upgrade); ADR-0013 is the hybrid that combines them. The on-hold banner above covers the bucket ADRs only.
+ADR-0011, ADR-0012, ADR-0013 and ADR-0014 belong to the **active** line, not the on-hold Postgres bucket (ADR-0001…ADR-0010). The direction: THE HUB owns nonce-safety (`wallet_tx_jobs`); ADR-0011 FIFO is the interim per-wallet serialiser on NestJS 8; ADR-0014 is the same Internal hop on the existing Azure Service Bus topic; ADR-0012 names durable workflows as the engine (blocked on a NestJS/cqrs upgrade); ADR-0013 is the hybrid that combines them. The on-hold banner above covers the bucket ADRs only.
 
 ## Related
 

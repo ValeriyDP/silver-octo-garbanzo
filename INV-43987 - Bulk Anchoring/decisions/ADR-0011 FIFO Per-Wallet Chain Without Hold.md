@@ -18,7 +18,7 @@ tags:
 - **Date**: 2026-11-16
 - **Area**: hub-service
 - **Deciders**: Bulk Anchoring investigation. No named approver recorded in this note.
-- **Related**: [Holding The Start Message](../wiki/Holding%20The%20Start%20Message.md), [SQS FIFO Approach](../wiki/SQS%20FIFO%20Approach.md), [ADR-0009 One In Flight Per Signing Wallet](ADR-0009%20One%20In%20Flight%20Per%20Signing%20Wallet.md), [ADR-0010 Hub Advisory Lock Scope Registry](ADR-0010%20Hub%20Advisory%20Lock%20Scope%20Registry.md), [ADR-0001 Hub Postgres Bucket](ADR-0001%20Hub%20Postgres%20Bucket.md), [ADR-0012 Durable Workflows Engine](ADR-0012%20Durable%20Workflows%20Engine.md), [ADR-0013 Hybrid Workflows Over Hub Queue](ADR-0013%20Hybrid%20Workflows%20Over%20Hub%20Queue.md)
+- **Related**: [Holding The Start Message](../wiki/Holding%20The%20Start%20Message.md), [SQS FIFO Approach](../wiki/SQS%20FIFO%20Approach.md), [Azure Service Bus FIFO](../wiki/Azure%20Service%20Bus%20FIFO.md), [ADR-0014 Azure Topic Sessions For Internal FIFO](ADR-0014%20Azure%20Topic%20Sessions%20For%20Internal%20FIFO.md), [ADR-0009 One In Flight Per Signing Wallet](ADR-0009%20One%20In%20Flight%20Per%20Signing%20Wallet.md), [ADR-0010 Hub Advisory Lock Scope Registry](ADR-0010%20Hub%20Advisory%20Lock%20Scope%20Registry.md), [ADR-0001 Hub Postgres Bucket](ADR-0001%20Hub%20Postgres%20Bucket.md), [ADR-0012 Durable Workflows Engine](ADR-0012%20Durable%20Workflows%20Engine.md), [ADR-0013 Hybrid Workflows Over Hub Queue](ADR-0013%20Hybrid%20Workflows%20Over%20Hub%20Queue.md)
 
 > [!note] Interim serialiser
 > Under the hybrid direction ([ADR-0013](ADR-0013%20Hybrid%20Workflows%20Over%20Hub%20Queue.md)), this FIFO design is the per-wallet serialiser that ships on NestJS 8. Durable workflows ([ADR-0012](ADR-0012%20Durable%20Workflows%20Engine.md)) may later serialise via `concurrency.key` as an **addition** — the FIFO group can be retired or kept for ordering/backpressure, that is a cutover choice, not a mandated removal. THE HUB `wallet_tx_jobs` queue stays the nonce-safe writer either way.
@@ -109,6 +109,8 @@ Nothing is changed yet.
 - [Decision register](INDEX.md)
 - [Holding The Start Message](../wiki/Holding%20The%20Start%20Message.md)
 - [SQS FIFO Approach](../wiki/SQS%20FIFO%20Approach.md)
+- [Azure Service Bus FIFO](../wiki/Azure%20Service%20Bus%20FIFO.md)
+- [ADR-0014 Azure Topic Sessions For Internal FIFO](ADR-0014%20Azure%20Topic%20Sessions%20For%20Internal%20FIFO.md)
 - [ADR-0009 One In Flight Per Signing Wallet](ADR-0009%20One%20In%20Flight%20Per%20Signing%20Wallet.md)
 - [ADR-0010 Hub Advisory Lock Scope Registry](ADR-0010%20Hub%20Advisory%20Lock%20Scope%20Registry.md)
 - [ADR-0001 Hub Postgres Bucket](ADR-0001%20Hub%20Postgres%20Bucket.md)

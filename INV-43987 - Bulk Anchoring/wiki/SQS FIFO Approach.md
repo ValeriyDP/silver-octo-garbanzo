@@ -18,7 +18,7 @@ tags:
 
 **Sources**: `shared-modules/Events/Hub/Onboarding/client-dlt-transaction.event.ts`, `shared-modules/Events/Hub/Common/hub-document-syncing-*.event.ts`, `shared-modules/Events/Hub/Common/hub-symbol-registering-*.event.ts`, `shared-modules/Events/Hub/interfaces.ts`, `shared-modules/Events/DataRoom/Interfaces/data-room.interfaces.ts`, `shared-modules/Events/EventsConstants.ts`, `shared-modules/NestAwsCqrs/src/broker/aws/SnsProducer.ts`, `apps/data-room-service/src/data-room/taxonomy/domain/entity.ts`, `apps/hub-service/src/transactions/domain/models/transactions.model.ts`, `apps/hub-service/src/organisation-provisioning/domain/commands/run-portfolio-provisioning.command.ts`, `apps/hub-service/src/organisation-provisioning/application/sagas/client-dlt-provisioning.saga.ts`, `shared-modules/NestAwsCqrs/src/NestAwsService.ts`, `shared-modules/NestAwsCqrs/src/NestAwsCqrs.ts`, `shared-modules/NestAwsCqrs/src/NestAwsPubSub.ts`, `shared-modules/NestAwsCqrs/src/broker/rabbitmq/RabbitMqConsumer.ts`, `node_modules/sqs-consumer/dist/consumer.js`, `apps/hub-service/src/transactions/application/providers/ledger-io.provider.ts`, `apps/data-room-service/src/data-room/taxonomy/application/sagas/taxonomy.saga.ts`, `apps/data-room-service/src/data-room/file/application/sagas/file.saga.ts`, `docker-compose.yml`, `docker-compose.override.yml`, `helm/dev-tools/charts/inv-aws`, `dev-tools/local-aws`.
 
-**Last updated**: 2026-11-23
+**Last updated**: 2026-12-03
 
 ---
 
@@ -426,11 +426,17 @@ A stopped THE HUB, or a write that comes back 503, is not a final failure. `conn
 
 Out of this slice: a manual sync that signs with a portfolio identity wallet. That write has to use `anchoring:identity:{portfolioId}` or it races client-deal writes on the same wallet. Which wallet a manual sync signs with is [Open Questions](Open%20Questions.md) #3. Also out: the nonce failure in [Open Questions](Open%20Questions.md) #12.
 
+## Azure
+
+`InternalEventProducer` throws on `SERVICEBUS`. The AWS Internal hop does not run on Azure IO Hub Service. Plan: same Internal events on the existing session-enabled topic. [Azure Service Bus FIFO](Azure%20Service%20Bus%20FIFO.md), [ADR-0014](../decisions/ADR-0014%20Azure%20Topic%20Sessions%20For%20Internal%20FIFO.md).
+
 ## Related pages
 
 - [Wiki Index](index.md)
+- [Azure Service Bus FIFO](Azure%20Service%20Bus%20FIFO.md)
 - [Holding The Start Message](Holding%20The%20Start%20Message.md)
 - [ADR-0011 FIFO Per-Wallet Chain Without Hold](../decisions/ADR-0011%20FIFO%20Per-Wallet%20Chain%20Without%20Hold.md) (no-hold alternative)
+- [ADR-0014 Azure Topic Sessions For Internal FIFO](../decisions/ADR-0014%20Azure%20Topic%20Sessions%20For%20Internal%20FIFO.md)
 - [File Start Today](File%20Start%20Today.md) (reference, on hold)
 - [Bucket Pattern And Alternatives](Bucket%20Pattern%20And%20Alternatives.md) (reference, on hold)
 - [Open Questions](Open%20Questions.md) (reference, on hold)

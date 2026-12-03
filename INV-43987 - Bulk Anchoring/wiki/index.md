@@ -1,6 +1,6 @@
 ---
 name: Wiki Index
-date: 2026-11-23T17:20:00.000Z
+date: 2026-12-03T12:08:00.000Z
 tags:
   - bulk-anchoring
   - inv-43987
@@ -20,7 +20,8 @@ Decisions live in [decisions/INDEX](../decisions/INDEX.md). Cross-link; do not c
 
 ## Pages
 
-- [SQS FIFO Approach](SQS%20FIFO%20Approach.md) — **Active.** Hub republishes file starts to the existing hub SQS FIFO queue, grouped by signing wallet. The start hop and the register-success resume hop are implemented. The regular-start hop is planned and not built: org HubKeys, group `anchoring:org:{organisationId}`. Open items are on the page.
+- [SQS FIFO Approach](SQS%20FIFO%20Approach.md) — **Active.** IO Hub Service republishes file starts to the existing hub SQS FIFO queue, grouped by signing wallet. The start hop, register-success resume, and regular-start hop are implemented on AWS.
+- [Azure Service Bus FIFO](Azure%20Service%20Bus%20FIFO.md) — **Active.** Implementation plan (not in code). Same Internal events on the existing Azure topic, `sessionId` = wallet group. [ADR-0014](../decisions/ADR-0014%20Azure%20Topic%20Sessions%20For%20Internal%20FIFO.md). Floci-az + Atom init; temporary all-MS local switch.
 - [Holding The Start Message](Holding%20The%20Start%20Message.md) — **Active.** Ways to hold a start message until the finish: throw with the global error handler, wait inside the handler, dedicated queue with its own consumer. Why a second consumer on the shared queue fails. Direct `SendMessage` instead of SNS.
 - [Code Review Plan](Code%20Review%20Plan.md) — **Active.** Review scope is NVNM document anchoring. Four settled deletions, the SQS patch and `@EventsHandler` registration stay, and an open direction for one in-process module that decides outage or final for a failed THE HUB call.
 - [Legacy Tokenization](Legacy%20Tokenization.md) — Reference. The token lifecycle (deploy, supply, distribution, relation) and every non-NVNM ledger. Frozen and out of the review. What the NVNM codec encodes, and who still sends the legacy events.
