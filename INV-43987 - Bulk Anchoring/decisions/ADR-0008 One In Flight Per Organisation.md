@@ -65,7 +65,7 @@ Nothing is changed yet.
 
 ## Related
 
-- [Decision register](INDEX.md)
+- [Decision register](INV-43987%20-%20Bulk%20Anchoring/decisions/INDEX.md)
 - [Anchoring Bucket](../wiki/Anchoring%20Bucket.md)
 - [ADR-0002 Portfolio Identity Queue](ADR-0002%20Portfolio%20Identity%20Queue.md)
 - [ADR-0007 Pluggable Bucket Sources](ADR-0007%20Pluggable%20Bucket%20Sources.md)

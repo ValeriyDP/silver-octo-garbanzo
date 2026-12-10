@@ -338,11 +338,11 @@ aws sns get-topic-attributes --topic-arn "<topic arn>"
 
 ## Related pages
 
-- [Wiki Index](index.md)
+- [Wiki Index](INV-43987%20-%20Bulk%20Anchoring/wiki/index.md)
 - [Holding The Start Message](Holding%20The%20Start%20Message.md)
 - [File Start Today](File%20Start%20Today.md) (reference, on hold)
 - [Bucket Pattern And Alternatives](Bucket%20Pattern%20And%20Alternatives.md) (reference, on hold)
-- [Open Questions](Open%20Questions.md) (reference, on hold)
+- [Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md) (reference, on hold)
 
 
 ---
@@ -434,7 +434,7 @@ Floci is the local broker, and hub is already on it. FIFO groups, dedup, and the
 
 ## Related pages
 
-- [Wiki Index](index.md)
+- [Wiki Index](INV-43987%20-%20Bulk%20Anchoring/wiki/index.md)
 - [SQS FIFO Approach](SQS%20FIFO%20Approach.md)
 
 
@@ -510,8 +510,8 @@ The chains, THE HUB write, and the data room publisher stay as they are. The gap
 - [ADR-0001 Hub Postgres Bucket](../decisions/ADR-0001%20Hub%20Postgres%20Bucket.md)
 - [ADR-0007 Pluggable Bucket Sources](../decisions/ADR-0007%20Pluggable%20Bucket%20Sources.md)
 - [ADR-0009 One In Flight Per Signing Wallet](../decisions/ADR-0009%20One%20In%20Flight%20Per%20Signing%20Wallet.md)
-- [Open Questions](Open%20Questions.md)
-- [Wiki Index](index.md)
+- [Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md)
+- [Wiki Index](INV-43987%20-%20Bulk%20Anchoring/wiki/index.md)
 
 
 ---
@@ -602,7 +602,7 @@ Status values are snake_case, like the column names. PascalCase is not used in t
 | `HubSymbolRegisteringFailedEvent` (no `taxonomyId` on it) | `sync_failed` | `in_flight` row of `identity:{portfolioId of dealId}` with that `dealId`, when `userId = MEASURABL_TRANSACTIONS_USER_ID` |
 | Throw in `StoreDealAnchorRegistryCommand` or the `RunDocumentProvisioningCommand` it awaits | `sync_failed` | `taxonomy_id`, else as the registry row |
 
-A 503 queue-full arrives as `HubDocumentSyncingFailedEvent` and becomes `sync_failed`, although it is a busy signal ([Open Questions](Open%20Questions.md) #6).
+A 503 queue-full arrives as `HubDocumentSyncingFailedEvent` and becomes `sync_failed`, although it is a busy signal ([Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md) #6).
 
 `HubSymbolRegisteringSucceededEvent` does not finish the row. A webhook dropped by `StoreDealAnchorRegistrySaga` (no `dealId` or `symbol`) finishes nothing. Detail and sources: [ADR-0003](../decisions/ADR-0003%20Keep%20Terminal%20Rows.md).
 
@@ -641,7 +641,7 @@ No list event and no screen. Connect to hub Postgres and read `anchoring_bucket`
 - [Anchoring Bucket Board](Anchoring%20Bucket%20Board.excalidraw.md)
 - [File Start Today](File%20Start%20Today.md)
 - [Bucket Pattern And Alternatives](Bucket%20Pattern%20And%20Alternatives.md)
-- [Open Questions](Open%20Questions.md)
+- [Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md)
 - [ADR-0001 Hub Postgres Bucket](../decisions/ADR-0001%20Hub%20Postgres%20Bucket.md)
 - [ADR-0003 Keep Terminal Rows](../decisions/ADR-0003%20Keep%20Terminal%20Rows.md)
 - [ADR-0004 Atomic Finish and Claim](../decisions/ADR-0004%20Atomic%20Finish%20and%20Claim.md)
@@ -649,7 +649,7 @@ No list event and no screen. Connect to hub Postgres and read `anchoring_bucket`
 - [ADR-0006 Read Failures In Postgres](../decisions/ADR-0006%20Read%20Failures%20In%20Postgres.md)
 - [ADR-0007 Pluggable Bucket Sources](../decisions/ADR-0007%20Pluggable%20Bucket%20Sources.md)
 - [ADR-0009 One In Flight Per Signing Wallet](../decisions/ADR-0009%20One%20In%20Flight%20Per%20Signing%20Wallet.md)
-- [Wiki Index](index.md)
+- [Wiki Index](INV-43987%20-%20Bulk%20Anchoring/wiki/index.md)
 
 
 ---
@@ -941,7 +941,7 @@ end note
 - [ADR-0005 Unmarked In Flight Holds](../decisions/ADR-0005%20Unmarked%20In%20Flight%20Holds.md)
 - [ADR-0007 Pluggable Bucket Sources](../decisions/ADR-0007%20Pluggable%20Bucket%20Sources.md)
 - [ADR-0009 One In Flight Per Signing Wallet](../decisions/ADR-0009%20One%20In%20Flight%20Per%20Signing%20Wallet.md)
-- [Wiki Index](index.md)
+- [Wiki Index](INV-43987%20-%20Bulk%20Anchoring/wiki/index.md)
 
 
 ---
@@ -1018,9 +1018,9 @@ The existing saga is NestJS CQRS events and commands. Gating it without rewritin
 | Capability | Bucket today |
 | --- | --- |
 | Outbox or lease between claim and dispatch | The claim commits `in_flight`, then the start command is sent. A crash in between leaves the row holding the wallet. |
-| Delayed retry (`run_at` / `available_at`) | Claims run only on intake and finish. A requeued row alone in its queue has nothing to wake it. See [Open Questions](Open%20Questions.md) #6. |
+| Delayed retry (`run_at` / `available_at`) | Claims run only on intake and finish. A requeued row alone in its queue has nothing to wake it. See [Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md) #6. |
 | Global concurrency cap | Only the per-key limit. A 503 from THE HUB points at a limit wider than one wallet. |
-| Process deadline | None. Accepted in [ADR-0005](../decisions/ADR-0005%20Unmarked%20In%20Flight%20Holds.md). Recovery after a pod reset: [Open Questions](Open%20Questions.md) #7. |
+| Process deadline | None. Accepted in [ADR-0005](../decisions/ADR-0005%20Unmarked%20In%20Flight%20Holds.md). Recovery after a pod reset: [Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md) #7. |
 
 ## When a row holds without a terminal event
 
@@ -1035,7 +1035,7 @@ Steps that catch an error and emit a Failed event close the process normally. A 
 
 - [Anchoring Bucket](Anchoring%20Bucket.md)
 - [File Start Today](File%20Start%20Today.md)
-- [Open Questions](Open%20Questions.md)
+- [Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md)
 - [ADR-0004 Atomic Finish and Claim](../decisions/ADR-0004%20Atomic%20Finish%20and%20Claim.md)
 - [ADR-0005 Unmarked In Flight Holds](../decisions/ADR-0005%20Unmarked%20In%20Flight%20Holds.md)
 - [ADR-0009 One In Flight Per Signing Wallet](../decisions/ADR-0009%20One%20In%20Flight%20Per%20Signing%20Wallet.md)
@@ -1071,11 +1071,11 @@ When a row becomes a decision, add the ADR and link it here. Leave the question 
 
 ## Related pages
 
-- [Wiki Index](index.md)
+- [Wiki Index](INV-43987%20-%20Bulk%20Anchoring/wiki/index.md)
 - [Anchoring Bucket](Anchoring%20Bucket.md)
 - [ADR-0003 Keep Terminal Rows](../decisions/ADR-0003%20Keep%20Terminal%20Rows.md)
 - [ADR-0005 Unmarked In Flight Holds](../decisions/ADR-0005%20Unmarked%20In%20Flight%20Holds.md)
 - [ADR-0006 Read Failures In Postgres](../decisions/ADR-0006%20Read%20Failures%20In%20Postgres.md)
 - [ADR-0007 Pluggable Bucket Sources](../decisions/ADR-0007%20Pluggable%20Bucket%20Sources.md)
 - [ADR-0009 One In Flight Per Signing Wallet](../decisions/ADR-0009%20One%20In%20Flight%20Per%20Signing%20Wallet.md)
-- [Decision register](../decisions/INDEX.md)
+- [Decision register](INV-43944%20-%20Autosync/decisions/INDEX.md)

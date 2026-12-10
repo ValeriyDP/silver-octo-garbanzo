@@ -46,6 +46,6 @@ Anything deferred, and where it is tracked. A design fork worth recording belong
 
 ## Related
 
-- [Review register](INDEX.md)
+- [Review register](Indicia%20Review/reviews/INDEX.md)
 - [Codebase map](../map/INDEX.md)
 - Artifacts: `raw/PR-XXX/`

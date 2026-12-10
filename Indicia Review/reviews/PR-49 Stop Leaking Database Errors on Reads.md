@@ -44,6 +44,6 @@ The pull request states these paths are unchanged, and they still put the driver
 
 ## Related
 
-- [Review register](INDEX.md)
+- [Review register](Indicia%20Review/reviews/INDEX.md)
 - [Codebase map](../map/INDEX.md)
 - Artifacts: `raw/PR-49/`

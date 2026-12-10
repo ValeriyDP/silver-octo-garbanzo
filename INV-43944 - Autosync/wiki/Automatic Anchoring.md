@@ -33,5 +33,5 @@ Out of this feature: documents already in the organisation, a second chain, data
 
 - [Two Auto Anchor Paths](Two%20Auto%20Anchor%20Paths.md)
 - [Upload Trigger](Upload%20Trigger.md)
-- [Open Questions](Open%20Questions.md)
-- [Wiki Index](index.md)
+- [Open Questions](INV-43944%20-%20Autosync/wiki/Open%20Questions.md)
+- [Wiki Index](INV-43944%20-%20Autosync/wiki/index.md)

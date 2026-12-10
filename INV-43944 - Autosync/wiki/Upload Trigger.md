@@ -28,11 +28,11 @@ Two sagas listen to that event:
 
 The same upload trigger emits a second event only when automatic anchoring is on and the organisation is not in `io_hub_organisation_map`. That event runs the general Inveniam-chain sync. An organisation in the map does not get this event. The Measurabl flow remains the only auto-anchor for that organisation.
 
-Where the toggle is stored is still open. See [Open Questions](Open%20Questions.md).
+Where the toggle is stored is still open. See [Open Questions](INV-43944%20-%20Autosync/wiki/Open%20Questions.md).
 
 ## Related pages
 
 - [Two Auto Anchor Paths](Two%20Auto%20Anchor%20Paths.md)
 - [Pending Taxonomy Concurrency Lock](Pending%20Taxonomy%20Concurrency%20Lock.md)
 - [Second Write](Second%20Write.md)
-- [Wiki Index](index.md)
+- [Wiki Index](INV-43944%20-%20Autosync/wiki/index.md)

@@ -112,6 +112,6 @@ export class CreateIdentityProvisionerRole1792600000000 implements MigrationInte
 
 ## Related pages
 
-- [Wiki Index](index.md)
+- [Wiki Index](INV-42559%20-%20Measurabl%20provision/wiki/index.md)
 - [Hub User JWT Endpoints](Hub%20User%20JWT%20Endpoints.md)
 - [Identity Wallet Signing](Identity%20Wallet%20Signing.md)

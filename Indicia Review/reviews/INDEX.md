@@ -38,4 +38,4 @@ Every pull request reviewed in this folder. **Newest first.**
 ## Related
 
 - [Project README](../README.md)
-- [Change log](log.md)
+- [Change log](Indicia%20Review/reviews/log.md)

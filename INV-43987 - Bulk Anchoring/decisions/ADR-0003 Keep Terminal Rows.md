@@ -90,7 +90,7 @@ Nothing is changed yet.
 
 ## Related
 
-- [Decision register](INDEX.md)
+- [Decision register](INV-43987%20-%20Bulk%20Anchoring/decisions/INDEX.md)
 - [Anchoring Bucket](../wiki/Anchoring%20Bucket.md)
 - [Anchoring Bucket Diagrams](../wiki/Anchoring%20Bucket%20Diagrams.md)
 - [ADR-0004 Atomic Finish and Claim](ADR-0004%20Atomic%20Finish%20and%20Claim.md)

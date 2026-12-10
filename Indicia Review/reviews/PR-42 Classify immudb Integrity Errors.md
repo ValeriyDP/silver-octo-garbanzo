@@ -34,6 +34,6 @@ Approve. A server corruption status now trips the integrity latch when a whole `
 
 ## Related
 
-- [Review register](INDEX.md)
+- [Review register](Indicia%20Review/reviews/INDEX.md)
 - [Codebase map](../map/INDEX.md)
 - Artifacts: `raw/PR-42/`

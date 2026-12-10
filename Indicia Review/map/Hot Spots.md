@@ -91,7 +91,7 @@ Each of these is a trap: enforcing them produces findings the author will correc
 
 **Branch naming follows the ticket key, not `feat/`.** `CONTRIBUTING.md` documents `feat/<description>` and conventional commit subjects. Every recent branch uses `INV-<key>-<slug>`, and titles read `INV-<key> - <description>`. Dependabot branches use their own `dependabot/...` form. Review against observed practice; raise the documentation mismatch once as a Minor finding against `CONTRIBUTING.md` rather than against each pull request.
 
-**`project-structure.mdc` predates most of the codebase.** It omits the content sidecar, `internal/keyvault`, `internal/audit`, `internal/operations`, `internal/registrysync`, `pkg/canonical`, and `pkg/eventtypes` — between them the majority of recent work. Use [Codebase Map](INDEX.md) for layout and that rule only for the command list.
+**`project-structure.mdc` predates most of the codebase.** It omits the content sidecar, `internal/keyvault`, `internal/audit`, `internal/operations`, `internal/registrysync`, `pkg/canonical`, and `pkg/eventtypes` — between them the majority of recent work. Use [Codebase Map](Indicia%20Review/map/INDEX.md) for layout and that rule only for the command list.
 
 **The CI job list is grouped differently than the rule describes.** There is no standalone `License Check` job; `scripts/license-check.sh` and `govulncheck` are steps inside **Build & Checks**, folded onto one runner. The jobs are Lint, Test, Integration Tests, Build & Checks, Docker Build, plus the main-priority gate and the re-run job.
 
@@ -103,7 +103,7 @@ Two implications for the first few reviews. The immudb integrity work and the er
 
 ## Related pages
 
-- [Codebase Map](INDEX.md)
+- [Codebase Map](Indicia%20Review/map/INDEX.md)
 - [Request Paths](Request%20Paths.md)
 - [Event Pipeline](Event%20Pipeline.md)
 - [Review register](../reviews/INDEX.md)

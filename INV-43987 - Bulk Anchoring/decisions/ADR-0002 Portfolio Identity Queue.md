@@ -64,7 +64,7 @@ Nothing is changed yet.
 
 ## Related
 
-- [Decision register](INDEX.md)
+- [Decision register](INV-43987%20-%20Bulk%20Anchoring/decisions/INDEX.md)
 - [Anchoring Bucket](../wiki/Anchoring%20Bucket.md)
 - [Anchoring Bucket Diagrams](../wiki/Anchoring%20Bucket%20Diagrams.md)
 - [ADR-0001 Hub Postgres Bucket](ADR-0001%20Hub%20Postgres%20Bucket.md)

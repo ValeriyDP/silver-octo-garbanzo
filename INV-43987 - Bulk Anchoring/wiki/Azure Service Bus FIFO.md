@@ -117,9 +117,9 @@ Postgres stays `inv-db`. Do not point DefaultAzureCredential or `az` at public A
 
 ## Related pages
 
-- [Wiki Index](index.md)
+- [Wiki Index](INV-43987%20-%20Bulk%20Anchoring/wiki/index.md)
 - [SQS FIFO Approach](SQS%20FIFO%20Approach.md)
 - [Holding The Start Message](Holding%20The%20Start%20Message.md)
 - [ADR-0011 FIFO Per-Wallet Chain Without Hold](../decisions/ADR-0011%20FIFO%20Per-Wallet%20Chain%20Without%20Hold.md)
 - [ADR-0014 Azure Topic Sessions For Internal FIFO](../decisions/ADR-0014%20Azure%20Topic%20Sessions%20For%20Internal%20FIFO.md)
-- [Open Questions](Open%20Questions.md)
+- [Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md)

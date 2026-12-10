@@ -81,9 +81,9 @@ The existing saga is NestJS CQRS events and commands. Gating it without rewritin
 | Capability | Bucket today |
 | --- | --- |
 | Outbox or lease between claim and dispatch | The claim commits `in_flight`, then the start command is sent. A crash in between leaves the row holding the wallet. |
-| Delayed retry (`run_at` / `available_at`) | Claims run only on intake and finish. A requeued row alone in its queue has nothing to wake it. See [Open Questions](Open%20Questions.md) #6. |
+| Delayed retry (`run_at` / `available_at`) | Claims run only on intake and finish. A requeued row alone in its queue has nothing to wake it. See [Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md) #6. |
 | Global concurrency cap | Only the per-key limit. A 503 from THE HUB points at a limit wider than one wallet. |
-| Process deadline | None. Accepted in [ADR-0005](../decisions/ADR-0005%20Unmarked%20In%20Flight%20Holds.md). Recovery after a pod reset: [Open Questions](Open%20Questions.md) #7. |
+| Process deadline | None. Accepted in [ADR-0005](../decisions/ADR-0005%20Unmarked%20In%20Flight%20Holds.md). Recovery after a pod reset: [Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md) #7. |
 
 ## When a row holds without a terminal event
 
@@ -98,7 +98,7 @@ Steps that catch an error and emit a Failed event close the process normally. A 
 
 - [Anchoring Bucket](Anchoring%20Bucket.md)
 - [File Start Today](File%20Start%20Today.md)
-- [Open Questions](Open%20Questions.md)
+- [Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md)
 - [ADR-0004 Atomic Finish and Claim](../decisions/ADR-0004%20Atomic%20Finish%20and%20Claim.md)
 - [ADR-0005 Unmarked In Flight Holds](../decisions/ADR-0005%20Unmarked%20In%20Flight%20Holds.md)
 - [ADR-0009 One In Flight Per Signing Wallet](../decisions/ADR-0009%20One%20In%20Flight%20Per%20Signing%20Wallet.md)

@@ -38,6 +38,6 @@ Approve. Probe and operational paths now share the request-log skip list, and `T
 
 ## Related
 
-- [Review register](INDEX.md)
+- [Review register](Indicia%20Review/reviews/INDEX.md)
 - [Codebase map](../map/INDEX.md)
 - Artifacts: `raw/PR-39/`

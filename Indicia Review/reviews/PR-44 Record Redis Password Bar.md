@@ -58,6 +58,6 @@ The pull request description still says the bar is production and staging. The f
 
 ## Related
 
-- [Review register](INDEX.md)
+- [Review register](Indicia%20Review/reviews/INDEX.md)
 - [Codebase map](../map/INDEX.md)
 - Artifacts: `raw/PR-44/`

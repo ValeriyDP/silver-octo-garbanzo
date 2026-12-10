@@ -61,4 +61,4 @@ The same gap applies to Register, which is in scope. It is recorded on the revie
 
 - [Code Review Plan](Code%20Review%20Plan.md)
 - [SQS FIFO Approach](SQS%20FIFO%20Approach.md)
-- [Wiki Index](index.md)
+- [Wiki Index](INV-43987%20-%20Bulk%20Anchoring/wiki/index.md)

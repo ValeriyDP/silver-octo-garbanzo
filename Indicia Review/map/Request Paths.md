@@ -159,6 +159,6 @@ What the test cannot tell you is whether the *chosen* gate is the right one. It 
 
 ## Related pages
 
-- [Codebase Map](INDEX.md)
+- [Codebase Map](Indicia%20Review/map/INDEX.md)
 - [Event Pipeline](Event%20Pipeline.md)
 - [Hot Spots](Hot%20Spots.md)

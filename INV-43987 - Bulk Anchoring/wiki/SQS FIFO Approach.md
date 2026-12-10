@@ -424,7 +424,7 @@ The group id is `anchoring:org:{organisationId}` from `anchoringMessageGroupId`,
 
 A stopped THE HUB, or a write that comes back 503, is not a final failure. `connect()` reports that as HTTP 502 with `Connection with provider was not established`. `write()` reports no HTTP response the same way, and HTTP 503 as `HubUnavailableError` (`Hub wallet transaction queue is full`, or THE HUB's own message). `SyncDocumentCommand` lets that error out. `installHubSqsRetry` keeps the internal message, so the organisation group stays blocked and SQS redelivers. No `HubDocumentSyncingFailedEvent` is published and no Failed transaction row is inserted. A credential rejection (HTTP 422 on connect) and any other write error stay final. Visibility timeout is the gap between tries. After `maxReceiveCount` the message goes to the dead-letter queue.
 
-Out of this slice: a manual sync that signs with a portfolio identity wallet. That write has to use `anchoring:identity:{portfolioId}` or it races client-deal writes on the same wallet. Which wallet a manual sync signs with is [Open Questions](Open%20Questions.md) #3. Also out: the nonce failure in [Open Questions](Open%20Questions.md) #12.
+Out of this slice: a manual sync that signs with a portfolio identity wallet. That write has to use `anchoring:identity:{portfolioId}` or it races client-deal writes on the same wallet. Which wallet a manual sync signs with is [Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md) #3. Also out: the nonce failure in [Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md) #12.
 
 ## Azure and RabbitMQ
 
@@ -436,12 +436,12 @@ Iterative rollout ([Azure Service Bus FIFO](Azure%20Service%20Bus%20FIFO.md), [A
 
 ## Related pages
 
-- [Wiki Index](index.md)
+- [Wiki Index](INV-43987%20-%20Bulk%20Anchoring/wiki/index.md)
 - [Azure Service Bus FIFO](Azure%20Service%20Bus%20FIFO.md)
 - [Holding The Start Message](Holding%20The%20Start%20Message.md)
 - [ADR-0011 FIFO Per-Wallet Chain Without Hold](../decisions/ADR-0011%20FIFO%20Per-Wallet%20Chain%20Without%20Hold.md) (no-hold alternative)
 - [ADR-0014 Azure Topic Sessions For Internal FIFO](../decisions/ADR-0014%20Azure%20Topic%20Sessions%20For%20Internal%20FIFO.md)
 - [File Start Today](File%20Start%20Today.md) (reference, on hold)
 - [Bucket Pattern And Alternatives](Bucket%20Pattern%20And%20Alternatives.md) (reference, on hold)
-- [Open Questions](Open%20Questions.md) (reference, on hold)
+- [Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md) (reference, on hold)
 - [Code Review Plan](Code%20Review%20Plan.md)

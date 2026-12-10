@@ -79,6 +79,6 @@ Worker behaviour comes from the `Workers` config group, and the stores from `Pos
 
 ## Related pages
 
-- [Codebase Map](INDEX.md)
+- [Codebase Map](Indicia%20Review/map/INDEX.md)
 - [Request Paths](Request%20Paths.md)
 - [Hot Spots](Hot%20Spots.md)

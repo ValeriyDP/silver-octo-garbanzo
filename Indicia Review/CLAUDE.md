@@ -343,7 +343,7 @@ qmd update
 qmd embed -c indicia-review
 ```
 
-Or from this folder, `../_resources/scripts/qmd-sync.sh "$(pwd)"`, which reads `qmd-collection`. First-time setup is in the project [README](README.md).
+Or from this folder, `../_resources/scripts/qmd-sync.sh "$(pwd)"`, which reads `qmd-collection`. First-time setup is in the project [README](Indicia%20Review/README.md).
 
 The collection covers every markdown file in this folder, so the map pages and the review pages are both searchable. `raw/` stays effectively unindexed by convention rather than by mask: artifacts are saved with non-markdown extensions (`diff.patch`, `ci-failed.log`, `ticket.txt`), so a saved diff never competes with a review page in search results. Keep that convention when adding an artifact.
 

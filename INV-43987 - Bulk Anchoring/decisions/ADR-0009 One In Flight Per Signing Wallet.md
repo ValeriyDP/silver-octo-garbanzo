@@ -76,7 +76,7 @@ Nothing is changed yet.
 
 ## Related
 
-- [Decision register](INDEX.md)
+- [Decision register](INV-43987%20-%20Bulk%20Anchoring/decisions/INDEX.md)
 - [Anchoring Bucket](../wiki/Anchoring%20Bucket.md)
 - [ADR-0007 Pluggable Bucket Sources](ADR-0007%20Pluggable%20Bucket%20Sources.md)
 - [ADR-0008 One In Flight Per Organisation](ADR-0008%20One%20In%20Flight%20Per%20Organisation.md)

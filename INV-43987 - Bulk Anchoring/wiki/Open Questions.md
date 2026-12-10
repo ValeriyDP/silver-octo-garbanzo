@@ -41,7 +41,7 @@ When a row becomes a decision, add the ADR and link it here. Leave the question 
 
 ## Related pages
 
-- [Wiki Index](index.md)
+- [Wiki Index](INV-43987%20-%20Bulk%20Anchoring/wiki/index.md)
 - [Anchoring Bucket](Anchoring%20Bucket.md)
 - [ADR-0003 Keep Terminal Rows](../decisions/ADR-0003%20Keep%20Terminal%20Rows.md)
 - [ADR-0005 Unmarked In Flight Holds](../decisions/ADR-0005%20Unmarked%20In%20Flight%20Holds.md)

@@ -38,7 +38,7 @@ Approve.
 
 ## Related
 
-- [Review register](INDEX.md)
+- [Review register](Indicia%20Review/reviews/INDEX.md)
 - [Codebase map](../map/INDEX.md)
 - [PR 41](PR-41%20Document%20retrieval_error%20on%20Status%20Reads.md)
 - Artifacts: `raw/PR-48/`

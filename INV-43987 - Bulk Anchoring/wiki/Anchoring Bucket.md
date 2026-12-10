@@ -95,7 +95,7 @@ Status values are snake_case, like the column names. PascalCase is not used in t
 | `HubSymbolRegisteringFailedEvent` (no `taxonomyId` on it) | `sync_failed` | `in_flight` row of `identity:{portfolioId of dealId}` with that `dealId`, when `userId = MEASURABL_TRANSACTIONS_USER_ID` |
 | Throw in `StoreDealAnchorRegistryCommand` or the `RunDocumentProvisioningCommand` it awaits | `sync_failed` | `taxonomy_id`, else as the registry row |
 
-A 503 queue-full arrives as `HubDocumentSyncingFailedEvent` and becomes `sync_failed`, although it is a busy signal ([Open Questions](Open%20Questions.md) #6).
+A 503 queue-full arrives as `HubDocumentSyncingFailedEvent` and becomes `sync_failed`, although it is a busy signal ([Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md) #6).
 
 `HubSymbolRegisteringSucceededEvent` does not finish the row. A webhook dropped by `StoreDealAnchorRegistrySaga` (no `dealId` or `symbol`) finishes nothing. Detail and sources: [ADR-0003](../decisions/ADR-0003%20Keep%20Terminal%20Rows.md).
 
@@ -134,7 +134,7 @@ No list event and no screen. Connect to hub Postgres and read `anchoring_bucket`
 - [Anchoring Bucket Board](Anchoring%20Bucket%20Board.excalidraw.md)
 - [File Start Today](File%20Start%20Today.md)
 - [Bucket Pattern And Alternatives](Bucket%20Pattern%20And%20Alternatives.md)
-- [Open Questions](Open%20Questions.md)
+- [Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md)
 - [ADR-0001 Hub Postgres Bucket](../decisions/ADR-0001%20Hub%20Postgres%20Bucket.md)
 - [ADR-0003 Keep Terminal Rows](../decisions/ADR-0003%20Keep%20Terminal%20Rows.md)
 - [ADR-0004 Atomic Finish and Claim](../decisions/ADR-0004%20Atomic%20Finish%20and%20Claim.md)
@@ -142,4 +142,4 @@ No list event and no screen. Connect to hub Postgres and read `anchoring_bucket`
 - [ADR-0006 Read Failures In Postgres](../decisions/ADR-0006%20Read%20Failures%20In%20Postgres.md)
 - [ADR-0007 Pluggable Bucket Sources](../decisions/ADR-0007%20Pluggable%20Bucket%20Sources.md)
 - [ADR-0009 One In Flight Per Signing Wallet](../decisions/ADR-0009%20One%20In%20Flight%20Per%20Signing%20Wallet.md)
-- [Wiki Index](index.md)
+- [Wiki Index](INV-43987%20-%20Bulk%20Anchoring/wiki/index.md)

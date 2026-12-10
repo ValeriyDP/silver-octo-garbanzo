@@ -26,7 +26,7 @@ When a row becomes a decision, add the ADR and link it here. Leave the question 
 
 ## Related pages
 
-- [Wiki Index](index.md)
+- [Wiki Index](INV-43944%20-%20Autosync/wiki/index.md)
 - [Automatic Anchoring](Automatic%20Anchoring.md)
 - [Second Write](Second%20Write.md)
 - [Decision register](../decisions/INDEX.md)

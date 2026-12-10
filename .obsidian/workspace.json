@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "INV-43987 - Bulk Anchoring/wiki/Open Questions.md",
+                "file": "INV-42559 - Measurabl provision round 2/wiki/Measurabl Organisation HubKeys Sync.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -28,7 +28,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Open Questions"
+              "title": "Measurabl Organisation HubKeys Sync"
             }
           }
         ]
@@ -201,6 +201,24 @@
   },
   "active": "89b9fb69a68bdea3",
   "lastOpenFiles": [
+    "Untitled.md",
+    "INV-42559 - Measurabl provision round 2/wiki/Measurabl Organisation HubKeys Sync.md",
+    "INV-42559 - Measurabl provision round 2/README.md",
+    "INV-43987 - Bulk Anchoring/wiki/Open Questions.md",
+    "INV-42559 - Measurabl provision round 2/decisions/ADR Template.md",
+    "INV-42559 - Measurabl provision round 2/decisions/log.md",
+    "INV-42559 - Measurabl provision round 2/decisions/INDEX.md",
+    "INV-42559 - Measurabl provision round 2/wiki/Open Questions.md",
+    "INV-42559 - Measurabl provision round 2/wiki/log.md",
+    "INV-42559 - Measurabl provision round 2/wiki/index.md",
+    "INV-42559 - Measurabl provision round 2/raw/Do Not Edit.md",
+    "INV-42559 - Measurabl provision round 2/qmd-collection",
+    "INV-42559 - Measurabl provision round 2/CLAUDE.md",
+    "INV-42559 - Measurabl provision round 2/AGENTS.md",
+    "INV-42559 - Measurabl provision round 2/decisions",
+    "INV-42559 - Measurabl provision round 2/wiki",
+    "INV-42559 - Measurabl provision round 2/raw",
+    "INV-42559 - Measurabl provision round 2",
     "INV-43987 - Bulk Anchoring/decisions/ADR-0014 Azure Topic Sessions For Internal FIFO.md",
     "INV-43987 - Bulk Anchoring/wiki/Azure Service Bus FIFO.md",
     "INV-43987 - Bulk Anchoring/decisions/ADR-0001 Hub Postgres Bucket.md",
@@ -215,28 +233,10 @@
     "Resources.md",
     "hub-service-anchor-projector-sequence.pdf",
     "JIRA Tasks.pdf",
-    "Untitled.md",
     "INV-43085 - Indicia Auth Investigation.zip",
     "INV-42554 - NVNM-Cite/GA Events.md",
     "INV-42554 - NVNM-Cite",
-    "INV-42043 - NVNM-Cite/wiki/log.md",
-    "INV-42043 - NVNM-Cite/wiki/index.md",
-    "INV-42043 - NVNM-Cite/wiki/Why Python.md",
-    "INV-42043 - NVNM-Cite/wiki/Web UI.md",
-    "INV-42043 - NVNM-Cite/wiki/Uploaded Documents.md",
-    "INV-42043 - NVNM-Cite/wiki/Registry Maintenance.md",
-    "INV-42043 - NVNM-Cite/wiki/Run Locally.md",
-    "INV-42043 - NVNM-Cite/wiki/Prerequisites.md",
-    "INV-42043 - NVNM-Cite/wiki/Open Questions.md",
-    "INV-42043 - NVNM-Cite/wiki/Onboarding.md",
-    "INV-42043 - NVNM-Cite/wiki/How Check Finds Citations.md",
-    "INV-42043 - NVNM-Cite/wiki/Document Hash.md",
     "INV-42043 - NVNM-Cite/wiki",
-    "INV-42043 - NVNM-Cite/raw",
-    "INV-42043 - NVNM-Cite/qmd-collection",
-    "INV-42043 - NVNM-Cite/decisions",
-    "INV-42043 - NVNM-Cite",
-    "INV-43353 - NestJS Upgrade/wiki",
     "Untitled.canvas",
     "Untitled 1.canvas",
     "measurabl-inveniam-integration/reference-docs/MSR-IO integration — high-level architecture (Aug 17).png"

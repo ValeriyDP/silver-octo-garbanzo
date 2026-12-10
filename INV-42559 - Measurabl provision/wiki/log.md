@@ -152,13 +152,13 @@ Append-only. Newest at the bottom.
 
 - 2026-10-09 — [Measurabl Provisioning QA](Measurabl%20Provisioning%20QA.md): TC-06 through TC-11 for an incorrect id. Non-UUID `organisationId` or `dealId` fails the UUID column lookup. An unknown organisation id fails before Identity. An unknown deal id fails with no portfolio. An empty `taxonomyId` fails only when the deal has no registry, and only after the Identity wallet exists. A new `taxonomyId` UUID is not a failure. A well-formed unknown `organisationId` on onboard is not rejected.
 
-- 2026-11-10 — Wrote [Hub User JWT Endpoints](Hub%20User%20JWT%20Endpoints.md). THE HUB URLs on `ClientDLTTransaction` that use the user JWT from `POST /auth/login`. Registered on [Wiki Index](index.md).
+- 2026-11-10 — Wrote [Hub User JWT Endpoints](Hub%20User%20JWT%20Endpoints.md). THE HUB URLs on `ClientDLTTransaction` that use the user JWT from `POST /auth/login`. Registered on [Wiki Index](INV-42559%20-%20Measurabl%20provision/wiki/index.md).
 
 - 2026-11-10 — [Hub User JWT Endpoints](Hub%20User%20JWT%20Endpoints.md): route-specific permission for each URL. `POST /auth/login` and `GET /ledgers/balance/{walletId}` have none.
 
 - 2026-11-10 — [Hub User JWT Endpoints](Hub%20User%20JWT%20Endpoints.md): unified permission list. Five names.
 
-- 2026-11-10 — Wrote [Identity Provisioner](Identity%20Provisioner.md). New THE HUB organization role for the `ClientDLTTransaction` user JWT. Five permissions. Not in the codebase. Registered on [Wiki Index](index.md).
+- 2026-11-10 — Wrote [Identity Provisioner](Identity%20Provisioner.md). New THE HUB organization role for the `ClientDLTTransaction` user JWT. Five permissions. Not in the codebase. Registered on [Wiki Index](INV-42559%20-%20Measurabl%20provision/wiki/index.md).
 
 - 2026-11-10 — [Identity Provisioner](Identity%20Provisioner.md): migration `1792600000000-create-identity-provisioner-role.ts` recorded on the page. Not applied in `hub`.
 
@@ -182,7 +182,7 @@ Append-only. Newest at the bottom.
 
 - 2026-11-11 — [new flow proposal](new%20flow%20proposal.md): grammar only on the rewritten message.
 
-- 2026-11-11 — [new flow proposal](new%20flow%20proposal.md): Hub change is one role migration, not "no Hub change". Endpoints mapped to the five permissions. `User:Create` does not assign roles. One provisioner user per organisation. Login and password are Vault transit ciphertext, with access and rotation. Vault example no longer puts the mnemonic on the command line. Ask states what Darell confirms and who does the work. Registered on [Wiki Index](index.md).
+- 2026-11-11 — [new flow proposal](new%20flow%20proposal.md): Hub change is one role migration, not "no Hub change". Endpoints mapped to the five permissions. `User:Create` does not assign roles. One provisioner user per organisation. Login and password are Vault transit ciphertext, with access and rotation. Vault example no longer puts the mnemonic on the command line. Ask states what Darell confirms and who does the work. Registered on [Wiki Index](INV-42559%20-%20Measurabl%20provision/wiki/index.md).
 
 - 2026-11-12 — [new flow proposal](new%20flow%20proposal.md): opening now leads with the two approaches. FusionAuth is the one that takes Hub-side changes. Identity Provisioner is the one that leaves Hub auth as it is.
 

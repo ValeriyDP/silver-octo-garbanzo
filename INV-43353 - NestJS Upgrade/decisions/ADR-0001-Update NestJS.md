@@ -302,6 +302,6 @@ Proceed with the upgrade to NestJS 12 on the running services, `hub-service` fir
 
 ## Related
 
-- [Decision register](INDEX.md)
+- [Decision register](INV-43353%20-%20NestJS%20Upgrade/decisions/INDEX.md)
 - [ADR-0012 Durable Workflows Engine](../../INV-43987%20-%20Bulk%20Anchoring/decisions/ADR-0012%20Durable%20Workflows%20Engine.md)
 - [ADR-0013 Hybrid Workflows Over Hub Queue](../../INV-43987%20-%20Bulk%20Anchoring/decisions/ADR-0013%20Hybrid%20Workflows%20Over%20Hub%20Queue.md)

@@ -38,7 +38,7 @@ tags:
 
 ## Related pages
 
-- [Wiki Index](index.md)
+- [Wiki Index](INV-42559%20-%20Measurabl%20provision/wiki/index.md)
 - [Organisation Provisioning Sequence](Organisation%20Provisioning%20Sequence.md)
 - [Identity Provisioner](Identity%20Provisioner.md)
 - [Identity Wallet Signing](Identity%20Wallet%20Signing.md)

@@ -41,6 +41,6 @@ Minor · `internal/keyvault/offboard_test.go:144` — the comment says each conc
 
 ## Related
 
-- [Review register](INDEX.md)
+- [Review register](Indicia%20Review/reviews/INDEX.md)
 - [Codebase map](../map/INDEX.md)
 - Artifacts: `raw/PR-43/`

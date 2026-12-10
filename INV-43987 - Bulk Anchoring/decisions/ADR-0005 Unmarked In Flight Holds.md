@@ -52,7 +52,7 @@ Nothing is changed yet. The bucket must not add a timer or a sweeper.
 
 ## Related
 
-- [Decision register](INDEX.md)
+- [Decision register](INV-43987%20-%20Bulk%20Anchoring/decisions/INDEX.md)
 - [Open Questions](../wiki/Open%20Questions.md)
 - [ADR-0004 Atomic Finish and Claim](ADR-0004%20Atomic%20Finish%20and%20Claim.md)
 - [Anchoring Bucket](../wiki/Anchoring%20Bucket.md)

@@ -106,7 +106,7 @@ Nothing is changed yet.
 
 ## Related
 
-- [Decision register](INDEX.md)
+- [Decision register](INV-43987%20-%20Bulk%20Anchoring/decisions/INDEX.md)
 - [Holding The Start Message](../wiki/Holding%20The%20Start%20Message.md)
 - [SQS FIFO Approach](../wiki/SQS%20FIFO%20Approach.md)
 - [Azure Service Bus FIFO](../wiki/Azure%20Service%20Bus%20FIFO.md)

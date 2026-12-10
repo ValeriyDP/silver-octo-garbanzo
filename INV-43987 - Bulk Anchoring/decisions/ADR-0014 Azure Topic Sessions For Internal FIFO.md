@@ -73,7 +73,7 @@ Local emulator: floci-az Service Bus with `mocked: false`. Connection string wit
 
 ## Related
 
-- [Decision register](INDEX.md)
+- [Decision register](INV-43987%20-%20Bulk%20Anchoring/decisions/INDEX.md)
 - [Azure Service Bus FIFO](../wiki/Azure%20Service%20Bus%20FIFO.md)
 - [SQS FIFO Approach](../wiki/SQS%20FIFO%20Approach.md)
 - [ADR-0011 FIFO Per-Wallet Chain Without Hold](ADR-0011%20FIFO%20Per-Wallet%20Chain%20Without%20Hold.md)

@@ -86,7 +86,7 @@ Nothing is changed yet. Depends on the [ADR-0012](ADR-0012%20Durable%20Workflows
 
 ## Related
 
-- [Decision register](INDEX.md)
+- [Decision register](INV-43987%20-%20Bulk%20Anchoring/decisions/INDEX.md)
 - [ADR-0012 Durable Workflows Engine](ADR-0012%20Durable%20Workflows%20Engine.md)
 - [ADR-0011 FIFO Per-Wallet Chain Without Hold](ADR-0011%20FIFO%20Per-Wallet%20Chain%20Without%20Hold.md)
 - [ADR-0009 One In Flight Per Signing Wallet](ADR-0009%20One%20In%20Flight%20Per%20Signing%20Wallet.md)

@@ -29,10 +29,10 @@ Both jobs run. The later success event replaces `transactionPointer` on the taxo
 
 The taxonomy row created before the emit is the marker that exists in time. With the `Pending` lock in place, the manual click never reaches `write()`. Relaxing that lock allows the second `write()`.
 
-The taxonomy for an automatic write is created by data-room. The shape of that row is still open. It must not block a manual Anchor. See [Open Questions](Open%20Questions.md).
+The taxonomy for an automatic write is created by data-room. The shape of that row is still open. It must not block a manual Anchor. See [Open Questions](INV-43944%20-%20Autosync/wiki/Open%20Questions.md).
 
 ## Related pages
 
 - [Pending Taxonomy Concurrency Lock](Pending%20Taxonomy%20Concurrency%20Lock.md)
 - [Two Auto Anchor Paths](Two%20Auto%20Anchor%20Paths.md)
-- [Wiki Index](index.md)
+- [Wiki Index](INV-43944%20-%20Autosync/wiki/index.md)

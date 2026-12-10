@@ -82,7 +82,7 @@ Nothing is changed yet. Nothing is adoptable until the spike and the upgrade.
 
 ## Related
 
-- [Decision register](INDEX.md)
+- [Decision register](INV-43987%20-%20Bulk%20Anchoring/decisions/INDEX.md)
 - [ADR-0011 FIFO Per-Wallet Chain Without Hold](ADR-0011%20FIFO%20Per-Wallet%20Chain%20Without%20Hold.md)
 - [ADR-0013 Hybrid Workflows Over Hub Queue](ADR-0013%20Hybrid%20Workflows%20Over%20Hub%20Queue.md)
 - [Open Questions](../wiki/Open%20Questions.md)

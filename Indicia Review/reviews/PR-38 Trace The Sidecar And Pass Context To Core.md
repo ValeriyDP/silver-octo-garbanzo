@@ -87,6 +87,6 @@ Question — the test plan's end-to-end box is unchecked. Has one request been r
 
 ## Related
 
-- [Review register](INDEX.md)
+- [Review register](Indicia%20Review/reviews/INDEX.md)
 - [Codebase map](../map/INDEX.md)
 - Artifacts: `raw/PR-38/`

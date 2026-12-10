@@ -33,4 +33,4 @@ For this feature the `Pending` arm of that check has to be relaxed so a manual A
 
 - [Upload Trigger](Upload%20Trigger.md)
 - [Second Write](Second%20Write.md)
-- [Wiki Index](index.md)
+- [Wiki Index](INV-43944%20-%20Autosync/wiki/index.md)

@@ -38,6 +38,6 @@ Approve. The spec and swagger now name the 500 `retrieval_error` these two reads
 
 ## Related
 
-- [Review register](INDEX.md)
+- [Review register](Indicia%20Review/reviews/INDEX.md)
 - [Codebase map](../map/INDEX.md)
 - Artifacts: `raw/PR-41/`

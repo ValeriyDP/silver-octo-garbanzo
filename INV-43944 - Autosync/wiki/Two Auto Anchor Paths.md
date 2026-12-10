@@ -33,4 +33,4 @@ L2 or L1 is out of scope. That choice belongs to THE HUB.
 - [Automatic Anchoring](Automatic%20Anchoring.md)
 - [Upload Trigger](Upload%20Trigger.md)
 - [Pending Taxonomy Concurrency Lock](Pending%20Taxonomy%20Concurrency%20Lock.md)
-- [Wiki Index](index.md)
+- [Wiki Index](INV-43944%20-%20Autosync/wiki/index.md)

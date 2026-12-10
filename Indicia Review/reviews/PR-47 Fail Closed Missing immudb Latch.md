@@ -34,6 +34,6 @@ Approve. An immudb connect failure closes any client already opened and returns 
 
 ## Related
 
-- [Review register](INDEX.md)
+- [Review register](Indicia%20Review/reviews/INDEX.md)
 - [Codebase map](../map/INDEX.md)
 - Artifacts: `raw/PR-47/`

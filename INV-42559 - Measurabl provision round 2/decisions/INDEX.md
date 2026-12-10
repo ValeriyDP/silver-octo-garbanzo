@@ -1,0 +1,34 @@
+---
+name: Decision register
+date: 2026-12-10T11:57:21.406Z
+tags:
+  - inv-42559-measurabl-provision-round-2
+  - inv-42559
+  - adr
+  - index
+---
+
+# Decision register — INV-42559 - Measurabl provision round 2 (INV-42559)
+
+Architecture Decision Records for this investigation. Each note is **context → decision → consequences**.
+
+Knowledge (how it works, how-tos) lives in [wiki/index](INV-42559%20-%20Measurabl%20provision%20round%202/wiki/index.md). Cross-link when a wiki page forces a choice.
+
+## How to use
+
+- One decision per note. `ADR-0001 …`, `ADR-0002 …`.
+- Copy [ADR Template](_resources/templates/investigation-project/decisions/ADR%20Template.md), fill it, add a row below.
+- Durable reasoning, not a play-by-play.
+- Cross-link related ADRs and wiki pages with Markdown links (spaces as `%20`).
+- Status: `Proposed` · `Accepted` · `Superseded by [ADR-…](…)` · `Deprecated` · `Rejected`.
+
+## Register
+
+| ADR | Title | Area | Status | Date |
+| --- | ----- | ---- | ------ | ---- |
+| — | *(none yet)* | | | |
+
+## Related
+
+- [Project README](INV-42559%20-%20Measurabl%20provision%20round%202/README.md)
+- [Wiki](INV-42559%20-%20Measurabl%20provision%20round%202/wiki/index.md)

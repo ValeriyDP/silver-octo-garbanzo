@@ -100,6 +100,6 @@ Re-grouping the whole per-file chain under `MessageGroupId = wallet` and letting
 
 ## Related pages
 
-- [Wiki Index](index.md)
+- [Wiki Index](INV-43987%20-%20Bulk%20Anchoring/wiki/index.md)
 - [SQS FIFO Approach](SQS%20FIFO%20Approach.md)
 - [ADR-0011 FIFO Per-Wallet Chain Without Hold](../decisions/ADR-0011%20FIFO%20Per-Wallet%20Chain%20Without%20Hold.md)
