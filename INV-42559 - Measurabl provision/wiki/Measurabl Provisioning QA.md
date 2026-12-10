@@ -16,7 +16,7 @@ tags:
 
 **Sources**: `apps/hub-service/scripts/emit-organisation-to-hub-provision-sns.sh`, `apps/hub-service/scripts/emit-client-dlt-transaction-sns.sh`, `apps/hub-service/src/config/client-provisioning.log.ts`, organisation-provisioning and deal-anchoring log messages.
 
-**Last updated**: 2026-10-09
+**Last updated**: 2026-12-10
 
 ---
 
@@ -626,13 +626,13 @@ alt NVNM profile exists
   note right : use existing profile
 else no NVNM profile
   Hub --> IO -- : 200 empty / no NVNM
-  IO -> Hub ++ #FFFFFF : POST /connection-profile/organization/{hubOrgId}\n{ ledgerType: NVNM, networkId, url }
+  IO -> Hub ++ #FFFFFF : POST /connection-profile/organization/{hubOrgId}\n{ ledgerType: NVNM_NEXT, config: { networkId, url } }
   Hub --> IO -- : 201 profile created
 end
 
 == EnsureHubWalletStep (organisation) ==
 
-IO -> Hub ++ #FFFFFF : GET /organizations/{hubOrgId}/wallets/ledger-type/NVNM
+IO -> Hub ++ #FFFFFF : GET /organizations/{hubOrgId}/wallets/ledger-type/NVNM_NEXT
 alt org wallet exists
   Hub --> IO -- : 200 [{ id: hubWalletId }]
   note right : use existing org wallet
@@ -651,7 +651,7 @@ end
 
 == Organisation wallet top-up ==
 
-note right of IO : onboard is not complete until the org wallet holds native NVNM\\naddress from THE HUB UI or GET .../wallets/ledger-type/NVNM\\nsame network as EVM_NVNM_URL. This pile later pays Identities
+note right of IO : onboard is not complete until the org wallet holds native token\\naddress from THE HUB UI or GET .../wallets/ledger-type/NVNM_NEXT\\nsame network as NVNM_NEXT_NETWORK_URL. This pile later pays Identities
 
 == SaveScopedKeysStep ==
 

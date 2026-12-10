@@ -38,6 +38,9 @@ Migrations ship in the image. Confirm after deploy:
 | `deal_anchors` | `1789471435157` | Deal projector; `registry` + portfolio ids |
 | `deal_anchors.pending_document` | `1789600000000` | jsonb map keyed by `taxonomyId` until register webhook |
 | `io_hub_organisation_map` | `1789548200000` | IO org ↔ Hub org; `mnemonic_ciphertext` |
+| `io_hub_organisation_map.identity_wallet_index` | `1789700000000` | HD leaf counter |
+| `transactions_ledger_enum` `NVNM_NEXT` | `1789800000000` | Register / Sync ledger |
+| `deal_anchors.nvnm_l2_registry` | `1789800000001` | Previous `registry` copied here and `registry` cleared |
 
 ```sql
 SELECT column_name
@@ -46,7 +49,7 @@ WHERE table_name IN ('deal_anchors', 'io_hub_organisation_map')
 ORDER BY table_name, ordinal_position;
 ```
 
-Expect `deal_anchors.pending_document` and `io_hub_organisation_map.mnemonic_ciphertext`.
+Expect `deal_anchors.pending_document`, `deal_anchors.nvnm_l2_registry`, `io_hub_organisation_map.mnemonic_ciphertext`, and `io_hub_organisation_map.identity_wallet_index`.
 
 ---
 
@@ -59,7 +62,9 @@ Expect `deal_anchors.pending_document` and `io_hub_organisation_map.mnemonic_cip
 | `HUB_ADMIN_EMAIL` | Hub admin user | Secret. Used for `POST {HUB_URL}/auth/login`. |
 | `HUB_ADMIN_PASSWORD` | | Secret. Same login. |
 | `HUB_ON_COMPLETE_WEBHOOK_URL` | `https://<inv-hub-ms-host>/hub/transactions/on-complete` | Hub must be able to POST this. Hub accepts **`https://` hostname** or **`http://IPv4:port/...`**. Not `http://service-name`. |
-| `EVM_NVNM_URL` | testnet: `https://evm.testnet.nvnmchain.io` | NVNM JSON-RPC. Used for Hub connection profile **and** identity `eth_estimateGas` / parent top-up. |
+| `NVNM_NEXT_NETWORK_URL` | non-live: `https://rpc.nvnm.testnet.nvnmchain.io` | `NVNM_NEXT` JSON-RPC. Connection profile, `eth_estimateGas`, parent top-up. |
+| `NVNM_NEXT_NETWORK_TYPE` | `testnet` (code default) | Profile `networkId` and HubKeys path segment |
+| `ENABLE_NVNM_NEXT` | unset or not `false` | `false` makes `LedgerIOProvider.write` reject `NVNM_NEXT` |
 | `HUB_MS_VAULT_TSE_PATH` | `inv-hub-tse` | Must match the mount in §4. Code default is `inv-hub-tse` if unset; set it explicitly. |
 
 ### Confirm already present (do not point at Hub Vault)
@@ -180,7 +185,7 @@ App logs: marker `client-provisioning`. TSE failures look like Vault 403 or “C
 
 If a required env is missing, the first chain step fails **before** Hub login and logs the inbound event **payload** (not CoR context) so it can be replayed after config is fixed. Grep `required env is missing`.
 
-- org: `eventName: OrganizationToHubProvision` + `payload: { organisationId, organisationName }` → `scripts/emit-organization-to-hub-provision.sh`
+- org: `eventName: OrganisationToHubProvision` + `payload: { organisationId, organisationName }` → `scripts/emit-organisation-to-hub-provision.sh`
 - document / ClientDLT: `eventName: ClientDLTTransaction` + `payload: { dealId, taxonomyId, organisationId, uri, checksum, checksumAlgo }` → `scripts/emit-client-dlt-transaction.sh`
 
 ---

@@ -14,7 +14,7 @@ tags:
 
 **Sources**: Hub `POST /ledgers/write` (`hub/apps/backend/src/transactions-process/ledgers.controller.ts`, `validate-transaction-payload.service.ts`); [Hub Onboarding Chain](Hub%20Onboarding%20Chain.md).
 
-**Last updated**: 2026-09-30
+**Last updated**: 2026-12-10
 
 ---
 
@@ -33,7 +33,7 @@ Hub lookup: `getIdentityByOrgIdAndEmail(orgId, userEmail)` → that identity’s
 
 Silent fallback: if the identity is missing, not `Identity Active`, or has no NVNM wallet, Hub does **not** fail — it signs with the org wallet. For a registry “as identity”, the email must match and the identity NVNM wallet must exist.
 
-Organisation native gas is during onboard (THE HUB UI or `GET {HUB_URL}/organizations/{hubOrganisationId}/wallets/ledger-type/NVNM`). Identity wallets are not topped up by hand.
+Organisation native gas is during onboard (THE HUB UI or `GET {HUB_URL}/organizations/{hubOrganisationId}/wallets/ledger-type/NVNM_NEXT`). Identity wallets are not topped up by hand.
 
 ## Quote before register / sync
 
@@ -43,7 +43,7 @@ Organisation native gas is during onboard (THE HUB UI or `GET {HUB_URL}/organiza
 2. If leftover already covers Hub’s sign buffer on `2×` ethers gas (`max(hubGas * 3, hubGas + 30000) * gasPrice`), proceed
 3. Else re-read leftover (`GET /ledgers/balance/{hubWalletId}`) immediately before the parent send, transfer only `required - leftover`, then poll until leftover covers the buffer (3 min) or fail
 
-Parent signer: decrypt `io_hub_organisation_map.mnemonic_ciphertext`, derive `m/44'/60'/0'/0/0`, sign with ethers on `EVM_NVNM_URL`. Identity `to` address: context / get-wallet-info, else Hub GET wallets by `hubWalletId` or name `Measurabl Portfolio` (`keys.encoded` cipher) then `POST /wallets/keys/decode` `{ cipherString }` for `address`. Amount is the sign-buffer deficit, not a fresh full top-up, so unused gas from earlier writes does not accumulate. Do not log mnemonic, cipher, keys, or address.
+Parent signer: decrypt `io_hub_organisation_map.mnemonic_ciphertext`, derive `m/44'/60'/0'/0/0`, sign with ethers on `NVNM_NEXT_NETWORK_URL`. HubKeys for this chain are organisation-scope `NVNM_NEXT` (`{kv}/data/Credentials/{ioOrganisationId}/NVNM_NEXT/{NVNM_NEXT_NETWORK_TYPE}`). Identity `to` address: context / get-wallet-info, else Hub GET wallets by `hubWalletId` or name `Measurabl Portfolio` (`keys.encoded` cipher) then `POST /wallets/keys/decode` `{ cipherString }` for `address`. Amount is the sign-buffer deficit, not a fresh full top-up, so unused gas from earlier writes does not accumulate. Do not log mnemonic, cipher, keys, or address.
 
 ## `hubIdentityId` is not persisted in IO
 

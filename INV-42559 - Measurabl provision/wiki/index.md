@@ -26,15 +26,15 @@ Decisions live in [decisions/INDEX](../decisions/INDEX.md). Cross-link; do not c
 - [Measurabl Provisioning QA](Measurabl%20Provisioning%20QA.md) — Black-box happy path and incorrect-id cases: Inveniam preconditions, AWS onboard and document sync (console, CLI, or hub-service SNS scripts), THE HUB and Kibana checks.
 
 - [Hub Service Anchor Projector Sequence](Hub%20Service%20Anchor%20Projector%20Sequence.md) — Local `deal_anchors` projector: what is built, intended lazy-onboard and sync sequences.
-- [Organisation Provisioning Sequence](Organisation%20Provisioning%20Sequence.md) — `OrganizationToHubProvision` (org only) and `ClientDLTTransaction` (portfolio → registry → `addRecord`).
+- [Organisation Provisioning Sequence](Organisation%20Provisioning%20Sequence.md) — `OrganisationToHubProvision` (org only) and `ClientDLTTransaction` (portfolio → registry → `addRecord`).
 - [Organisation Provisioning Chain](Hub%20Onboarding%20Chain.md) — Two CoRs: org relation setup; then portfolio → registry (`addRegistry` or reuse) → document (`addRecord`) on existing registry or register webhook.
 - [DevOps Infrastructure Landing](DevOps%20Infrastructure%20Landing.md) — Standalone: env vars + IO Vault `inv-hub-tse/` + `invhub` migrations to land INV-42559.
-- [DevOps How To Onboard Organisation](DevOps%20How%20To%20Onboard%20Organisation.md) — Operator: create IO org, emit `OrganizationToHubProvision`, living infra changelog.
+- [DevOps How To Onboard Organisation](DevOps%20How%20To%20Onboard%20Organisation.md) — Operator: create IO org, emit `OrganisationToHubProvision`, living infra changelog.
 - [Identity Wallet Signing](Identity%20Wallet%20Signing.md) — Org HubKeys in Vault; write `userEmail` `{portfolioId}@measurabl.com` selects the Identity wallet. `hubIdentityId` not persisted.
 - [Hub User JWT Endpoints](Hub%20User%20JWT%20Endpoints.md) — THE HUB URLs on `ClientDLTTransaction` called with the user JWT, and the route-specific permission for each.
 - [Identity Provisioner](Identity%20Provisioner.md) — New THE HUB organization role for that user JWT. Five permissions. Migration is on the page, not applied in `hub`.
 - [new flow proposal](new%20flow%20proposal.md) — Note to Darell: no Hub auth change; one `Identity Provisioner` migration; manual org setup; mnemonic ciphertext on the map; provisioner login and password in the inv-hub-ms environment, with an optional transit wrap.
-- [Event Payloads](Event%20Payloads.md) — Short contract: inbound `OrganizationToHubProvision` / `ClientDLTTransaction` and Hub → IO success events.
+- [Event Payloads](Event%20Payloads.md) — Short contract: inbound `OrganisationToHubProvision` / `ClientDLTTransaction` and Hub → IO success events.
 - [Measurabl DLT Transaction](Measurabl%20DLT%20Transaction.md) — Working picture: `MeasurablDLTTransaction` (slim of `HubDocumentSyncingRequestedEvent`). Needs `taxonomyId`. Does not need portfolio.
 - [IO UI File Synced Gaps](IO%20UI%20File%20Synced%20Gaps.md) — What both success events must carry, and what IO must already have, for the file Synced badge.
 - [Taxonomy Id Before Client DLT](Taxonomy%20Id%20Before%20Client%20DLT.md) — **Problem:** `taxonomyId` is required on ClientDLT but upload does not create the row. Open #14.

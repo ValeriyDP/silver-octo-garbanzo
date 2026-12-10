@@ -9,22 +9,22 @@ tags:
 
 # Event Payloads
 
-**Summary**: Inbound events: `OrganizationToHubProvision` (org relation only) and `ClientDLTTransaction` (portfolio / registry / sync). Hub → IO success events unchanged. Payloads as TypeScript types.
+**Summary**: Inbound events: `OrganisationToHubProvision` (org relation only) and `ClientDLTTransaction` (portfolio / registry / sync). Register and Sync set `ledgerType` to `NVNM_NEXT`. Payloads as TypeScript types.
 
 **Sources**: [Measurabl DLT Transaction](Measurabl%20DLT%20Transaction.md); [IO UI File Synced Gaps](IO%20UI%20File%20Synced%20Gaps.md).
 
-**Last updated**: 2026-09-30
+**Last updated**: 2026-12-10
 
 ---
 
 Comments mark flow use. Existing TS types also declare fields this path does not send (inbound `userId`, `userEmail`, `ledgerType`, `transactionType`). Outbound events are `UserScope<T>` (`T & { userId: string }`).
 
-## In — `OrganizationToHubProvision`
+## In — `OrganisationToHubProvision`
 
 Stops after org relation setup. Does not start portfolio, registry, or sync.
 
 ```ts
-export interface OrganizationToHubProvisionPayload {
+export interface OrganisationToHubProvisionPayload {
   organisationId: string;
   organisationName: string;
 }

@@ -19,7 +19,7 @@ tags:
 
 **Sources**: `inveniam.io` branch `INV-42559-measurabl-anchoring` vs `origin/develop` (merge-base `efc0b7eb845`); working-tree TSE work. Helm per-env Vault addresses live in `helm_env_configs` (not in this repo).
 
-**Last updated**: 2026-09-30
+**Last updated**: 2026-12-10
 
 ---
 
@@ -30,7 +30,7 @@ Living document. When Vault, Helm, or env for this flow changes, update **Infras
 | Step | What it creates | Who | Trigger |
 | --- | --- | --- | --- |
 | 1. IO organisation | IAM resource, `organisations-ms` row, `invhub.organisations` snapshot | IAM / org-ms / hub-ms projectors | `CreateOrganisationRequestedEvent` (local: `create-org.sh`) |
-| 2. Hub onboard | Hub organisation, NVNM profile, org wallet, webhook, Vault HubKeys, transit-wrapped mnemonic | `inv-hub-ms` | `OrganizationToHubProvision` |
+| 2. Hub onboard | Hub organisation, `NVNM_NEXT` profile, org wallet, webhook, Vault HubKeys, transit-wrapped mnemonic | `inv-hub-ms` | `OrganisationToHubProvision` |
 
 Step 2 does **not** create the IO org. It needs an existing IO `organisationId`.
 
@@ -134,7 +134,7 @@ Shared/QA/prod: use the existing IAM create-org path for that environment. Do no
 | `HUB_URL` points at the Hub API for that env | Admin HTTP |
 | `HUB_ADMIN_EMAIL` / `HUB_ADMIN_PASSWORD` | Hub admin login |
 | `HUB_ON_COMPLETE_WEBHOOK_URL` | Cluster-reachable `inv-hub-ms` webhook URL (`https` hostname or `http://IPv4:port/…`) |
-| `EVM_NVNM_URL` + `NVNM_NETWORK_TYPE` | Hub NVNM connection profile |
+| `NVNM_NEXT_NETWORK_URL` + `NVNM_NEXT_NETWORK_TYPE` | Hub `NVNM_NEXT` connection profile (`config.url`, `config.networkId`) |
 | `HUB_MS_VAULT_ENDPOINT` = **this env’s IO Vault** | Not Hub Vault |
 | `HUB_MS_VAULT_ROLE` / k8s Vault role | Login |
 | `HUB_MS_VAULT_KV` | Ciphertext + HubKeys |
@@ -143,7 +143,7 @@ Shared/QA/prod: use the existing IAM create-org path for that environment. Do no
 Local emit (compose Rabbit `dev-exchange`):
 
 ```bash
-./apps/hub-service/scripts/emit-organization-to-hub-provision.sh <organisationId> "<organisationName>"
+./apps/hub-service/scripts/emit-organisation-to-hub-provision.sh <organisationId> "<organisationName>"
 ```
 
 Shared environments: publish the same event on that env’s broker. Payload: `organisationId`, `organisationName` only. Consumer: `hub` (`EventsConstants`).
@@ -154,29 +154,28 @@ Shared environments: publish the same event on that env’s broker. Payload: `or
 - Hub UI shows the organisation
 - If a **new** org wallet was created: transit key `inv-hub-tse/keys/{ioOrg}` exists and `mnemonic_ciphertext` is set on the map row
 - Replay / existing wallet: mnemonic step is skipped (no mnemonic on context)
-- Organisation NVNM wallet holds native gas (send on `EVM_NVNM_URL` to the address from THE HUB UI or `GET {HUB_URL}/organizations/{hubOrganisationId}/wallets/ledger-type/NVNM`). Onboard is not complete until that send lands.
+- Organisation `NVNM_NEXT` wallet holds native gas (send on `NVNM_NEXT_NETWORK_URL` to the address from THE HUB UI or `GET {HUB_URL}/organizations/{hubOrganisationId}/wallets/ledger-type/NVNM_NEXT`). Onboard is not complete until that send lands.
 
 **Organisation wallet top-up (during this onboard)**
 
 After the wallet exists, before treating onboard as done:
 
 1. Read `hub_organisation_id` from `io_hub_organisation_map`.
-2. Take the NVNM address from THE HUB UI or `GET {HUB_URL}/organizations/{hubOrganisationId}/wallets/ledger-type/NVNM`.
-3. Send native NVNM to that address on the same RPC as `EVM_NVNM_URL`. Size for later Identity top-ups.
+2. Take the address from THE HUB UI or `GET {HUB_URL}/organizations/{hubOrganisationId}/wallets/ledger-type/NVNM_NEXT`.
+3. Send native token to that address on the same RPC as `NVNM_NEXT_NETWORK_URL`. Size for later Identity top-ups.
 
 Logs: `docker logs inv-hub-ms | rg client-provisioning` (or the k8s equivalent). Failures on TSE are Vault 403 / “Couldn’t create Vault transit secret”.
 
 ## Helm / k8s notes
 
-`helm/configs/hub.yaml` on this branch still only sets `HUB_MS_VAULT_KV: "hub"` (same as `develop`). It does **not** yet set TSE path, Hub admin, webhook, or `EVM_NVNM_URL`.
+`apps/inveniam/values/hub.yaml.gotmpl` renders `NVNM_NEXT_NETWORK_TYPE`, `NVNM_NEXT_NETWORK_URL`, and `ENABLE_NVNM_NEXT`. It does not set TSE path, Hub admin, or the webhook. Code default TSE path is `inv-hub-tse`. `EVM_NVNM_URL` is not the provisioning RPC.
 
-Those must land in `helm_env_configs` (gotmpl + per-env overlay) **and** be copied into this changelog when added:
+Still absent from the gotmpl, so they must be supplied per environment:
 
-- `HUB_MS_VAULT_TSE_PATH=inv-hub-tse`
+- `HUB_MS_VAULT_TSE_PATH` (code default `inv-hub-tse`; set it when the mount is `inveniam-<env>-hub-tse`)
 - `HUB_MS_VAULT_ENDPOINT` already per-workload — confirm it is the **IO** Vault, not Hub
 - `HUB_ADMIN_EMAIL` / `HUB_ADMIN_PASSWORD` (secret refs, not literals in git)
-- `HUB_ON_COMPLETE_WEBHOOK_URL` — cluster-reachable URL of `inv-hub-ms` on-complete
-- `EVM_NVNM_URL`
+- `HUB_ON_COMPLETE_WEBHOOK_URL` — cluster-reachable URL of `inv-hub-ms` on-complete. Unset falls back to `host.docker.internal`
 
 Auth on the pod stays Kubernetes (`vault-k8s-init`). Policy attach is on the **Vault role that init uses for that cluster**, not on `sso-developer-role`.
 
@@ -189,9 +188,9 @@ Compared `INV-42559-measurabl-anchoring` to `origin/develop` (plus uncommitted T
 | `invhub.io_hub_organisation_map` (+ `mnemonic_ciphertext`) | Table in commits vs `develop`; ciphertext column on the same migration | Yes | Run hub-service migrations |
 | `HUB_ADMIN_EMAIL` / `HUB_ADMIN_PASSWORD` | Yes — `environment.ts` | Local values in untracked `docker-compose.override.yml` | Set per env (secret) |
 | `HUB_ON_COMPLETE_WEBHOOK_URL` | Yes — `environment.ts` | Local default in override | Public/cluster URL Hub can POST |
-| `EVM_NVNM_URL` | Yes — `environment.ts` `networkUrl.NVNM` | Local override `https://evm.testnet.nvnmchain.io` | Set per env |
+| `NVNM_NEXT_NETWORK_URL` / `NVNM_NEXT_NETWORK_TYPE` / `ENABLE_NVNM_NEXT` | `environment.ts` `networkUrl.NVNM_NEXT`, `networkType.NVNM_NEXT`, `nvnm.isNextEnabled` | Rendered in `hub.yaml.gotmpl` | Confirm the flag is not `false` where this chain must write |
 | `HUB_MS_VAULT_TSE_PATH` + `createTransitSecret` / `readTransitSecret` | No | Yes — default `inv-hub-tse`; compose line added | New transit mount + encrypt/decrypt ACL on **each** IO Vault |
-| Event `OrganizationToHubProvision` → `hub` | No | Yes | Broker routing already event-name based; rebuild `@inveniam/events` |
+| Event `OrganisationToHubProvision` → `hub` | Yes | — | Broker routing is event-name based |
 | `HUB_MS_VAULT_ENDPOINT` / `ROLE` / `KV` | Already on `develop` + compose | TSE path only | Reuse; add TSE policy |
 | `helm/configs/hub.yaml` TSE / admin / webhook | No change vs `develop` | No | **Still missing** — add in `helm_env_configs` |
 | New IO transit `inv-hub-tse/` | — | Requested; not in Vault yet | Enable + policy per Vault |
@@ -209,7 +208,7 @@ Compared `INV-42559-measurabl-anchoring` to `origin/develop` (plus uncommitted T
 vault secrets list | grep inv-hub-tse
 
 # 3) onboard
-# publish OrganizationToHubProvision
+# publish OrganisationToHubProvision
 
 # 4) map + ciphertext (do not print the secret; existence is enough)
 # SELECT io_organisation_id, hub_organisation_id,
@@ -230,7 +229,7 @@ Append a dated row when Vault, Helm, env, or tables for this flow change. Newest
 | — | other IO Vaults | **Pending:** same `inv-hub-tse` mount + ACL (not replicated from vault-dev). | DevOps |
 | 2026-09-18 | `invhub` | Ciphertext stored on `io_hub_organisation_map.mnemonic_ciphertext`, not Vault KV. | INV-42559 working tree |
 | — | `vault-dev` + k8s roles | **Pending:** ACL on `inv-hub-ms` role and local `$USER` (`keys/*` create/update/read, `encrypt/*` + `decrypt/*` update). No `hub/data/Mnemonic/*`. CLI test used an admin-capable token. | DevOps |
-| — | `helm_env_configs` | **Pending:** TSE path, Hub admin secrets, webhook URL, `EVM_NVNM_URL` on `inv-hub-ms`. | DevOps |
+| 2026-12-10 | `helm_env_configs` | `hub.yaml.gotmpl` renders `NVNM_NEXT_NETWORK_TYPE`, `NVNM_NEXT_NETWORK_URL`, `ENABLE_NVNM_NEXT`. Still absent: TSE path, Hub admin, webhook. `EVM_NVNM_URL` is not the provisioning RPC. | DevOps |
 
 ## Related pages
 

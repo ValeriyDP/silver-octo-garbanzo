@@ -15,7 +15,7 @@ tags:
 
 **Sources**: Implemented flow in IO Hub Service organisation-provisioning. Types: `shared-modules/Events/Hub/Onboarding/`. Sequences from the developer handoff.
 
-**Last updated**: 2026-10-09
+**Last updated**: 2026-12-10
 
 ---
 
@@ -25,7 +25,7 @@ Audience: BA / PM / PO. This page is the product contract for the flow that ship
 
 IO Hub Service consumes two events. That is the contract.
 
-1. `OrganizationToHubProvision` — link the Inveniam organisation to THE HUB. Then stop.
+1. `OrganisationToHubProvision` — link the Inveniam organisation to THE HUB. Then stop.
 2. `ClientDLTTransaction` — sync a **taxonomy** onto the deal’s NVNM registry (`addRecord`). Create the registry on first sync if the deal has none.
 
 THE HUB is not Inveniam. It is a third-party signer. This work does not change THE HUB.
@@ -48,7 +48,7 @@ There is no Inveniam login user on this path. The portfolio Identity (`{portfoli
 IO Hub Service must receive:
 
 ```ts
-export interface OrganizationToHubProvisionPayload {
+export interface OrganisationToHubProvisionPayload {
   organisationId: string;
   organisationName: string;
 }
@@ -60,7 +60,7 @@ The Inveniam organisation must already exist. This payload does not create it. I
 Feature: Organisation payload
 
   Scenario: Organisation payload stops at THE HUB relation
-    Given IO Hub Service receives OrganizationToHubProvision
+    Given IO Hub Service receives OrganisationToHubProvision
     Then THE HUB organisation is created or reused
     And no taxonomy is synced
 ```
@@ -69,7 +69,7 @@ What is implemented: reuse THE HUB organisation if already linked; otherwise cre
 
 ```plantuml
 @startuml
-title OrganizationToHubProvision → organisation relation only
+title OrganisationToHubProvision → organisation relation only
 
 skinparam sequenceMessageAlign center
 skinparam sequence {
@@ -84,7 +84,7 @@ participant "THE HUB\n(NVNM access)" as Hub
 participant "IO Vault" as Vault
 database "io_hub_organisation_map" as Map
 
-Bus -> IO ++ #E8DEF8 : OrganizationToHubProvision
+Bus -> IO ++ #E8DEF8 : OrganisationToHubProvision
 IO --> Bus : ack
 note right of IO : organisationId + organisationName
 
@@ -122,13 +122,13 @@ alt NVNM profile exists
   note right : use existing profile
 else no NVNM profile
   Hub --> IO -- : 200 empty / no NVNM
-  IO -> Hub ++ #FFFFFF : POST /connection-profile/organization/{hubOrgId}\n{ ledgerType: NVNM, networkId, url }
+  IO -> Hub ++ #FFFFFF : POST /connection-profile/organization/{hubOrgId}\n{ ledgerType: NVNM_NEXT, config: { networkId, url } }
   Hub --> IO -- : 201 profile created
 end
 
 == EnsureHubWalletStep (organisation) ==
 
-IO -> Hub ++ #FFFFFF : GET /organizations/{hubOrgId}/wallets/ledger-type/NVNM
+IO -> Hub ++ #FFFFFF : GET /organizations/{hubOrgId}/wallets/ledger-type/NVNM_NEXT
 alt org wallet exists
   Hub --> IO -- : 200 [{ id: hubWalletId }]
   note right : use existing org wallet
@@ -147,7 +147,7 @@ end
 
 == Organisation wallet top-up ==
 
-note right of IO : onboard is not complete until the org wallet holds native NVNM\\naddress from THE HUB UI or GET .../wallets/ledger-type/NVNM\\nsame network as EVM_NVNM_URL. This pile later pays Identities
+note right of IO : onboard is not complete until the org wallet holds native token\\naddress from THE HUB UI or GET .../wallets/ledger-type/NVNM_NEXT\\nsame network as NVNM_NEXT_NETWORK_URL. This pile later pays Identities
 
 == SaveScopedKeysStep ==
 
@@ -222,11 +222,11 @@ Feature: Taxonomy sync payload
     Then it syncs that taxonomy onto the deal registry
 
   Scenario: Organisation payload is not a sync
-    When IO Hub Service receives OrganizationToHubProvision
+    When IO Hub Service receives OrganisationToHubProvision
     Then it does not sync a taxonomy
 
   Scenario: Missing organisation link
-    Given OrganizationToHubProvision has not completed
+    Given OrganisationToHubProvision has not completed
     When IO Hub Service receives ClientDLTTransaction
     Then the sync fails
 
@@ -308,7 +308,7 @@ alt mapping exists
   note right : use known id from IO db
 else no mapping
   Map --> IO -- : empty
-  note right of IO : fail. run OrganizationToHubProvision first
+  note right of IO : fail. run OrganisationToHubProvision first
 end
 
 == EnsureHubIdentityStep ==
@@ -458,9 +458,9 @@ deactivate IO
 
 THE HUB `write()` sends `value = 0`. Two different top-ups, on two different payloads.
 
-**Organisation wallet** — during onboard (`OrganizationToHubProvision`). After the wallet exists, send native NVNM on that network to the organisation NVNM address (THE HUB UI, or `GET {HUB_URL}/organizations/{hubOrganisationId}/wallets/ledger-type/NVNM`). `hubOrganisationId` is on `io_hub_organisation_map`. Onboard is not complete until that wallet holds funding. Amount must cover later Identity top-ups (the parent pays the Identity). There is no environment variable for this send.
+**Organisation wallet** — during onboard (`OrganisationToHubProvision`). After the wallet exists, send native token on `NVNM_NEXT` to the organisation address (THE HUB UI, or `GET {HUB_URL}/organizations/{hubOrganisationId}/wallets/ledger-type/NVNM_NEXT`). `hubOrganisationId` is on `io_hub_organisation_map`. Onboard is not complete until that wallet holds funding. Amount must cover later Identity top-ups (the parent pays the Identity). There is no environment variable for this send.
 
-**Identity wallet** — on `ClientDLTTransaction`. `EnsureRegistryFundsStep` / `EnsureDocumentFundsStep` run before the write. IO Hub Service quotes from the Identity address, then the organisation wallet (`m/44'/60'/0'/0/0`) sends only `required − leftover` on `EVM_NVNM_URL`. If leftover already covers the buffer, there is no send. Do not send native token to Identity wallets by hand.
+**Identity wallet** — on `ClientDLTTransaction`. `EnsureRegistryFundsStep` / `EnsureDocumentFundsStep` run before the write. IO Hub Service quotes from the Identity address, then the organisation wallet (`m/44'/60'/0'/0/0`) sends only `required − leftover` on `NVNM_NEXT_NETWORK_URL`. Register and Sync use `ledgerType` `NVNM_NEXT`. If leftover already covers the buffer, there is no send. Do not send native token to Identity wallets by hand.
 
 If onboard skipped the organisation top-up, Identity top-up fails and the taxonomy sync does not start.
 
@@ -469,7 +469,7 @@ Feature: Funding
 
   Scenario: Organisation wallet is funded during onboard
     Given IO Hub Service has created or reused the organisation wallet
-    When OrganizationToHubProvision is completed
+    When OrganisationToHubProvision is completed
     Then that wallet holds native NVNM
     And that pile is enough for later Identity top-ups
 

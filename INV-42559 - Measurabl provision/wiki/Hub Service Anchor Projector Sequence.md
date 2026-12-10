@@ -15,7 +15,7 @@ tags:
 
 **Sources**: hub-service `deal-anchoring/` on `INV-42559-measurabl-anchoring`; `DealCreatedEvent` / `DealUpdatedEvent` payloads in shared Events; prior working note moved into this wiki.
 
-**Last updated**: 2026-09-15
+**Last updated**: 2026-12-10
 
 ---
 
@@ -116,7 +116,7 @@ Triggered on the **first** deal that needs Hub (after the row is upserted). Hub-
 2. Deal created (IO). Persist onto `deal_anchors` (`id`, `title`, `organisation_id`, `portfolio_id`, `parent_portfolio_ids`). **This step is built.**
 3. Hub-service → Hub `POST /auth/login` (known user login + password) → personal HubJWT.
 4. If Hub has no org for this IO organisation → create org (same JWT). Else skip.
-5. Create org wallet / HubKeys on Hub (same JWT). Check `GET .../wallets/ledger-type/NVNM` first; if missing, generate → derive → set wallet.
+5. Create org wallet / HubKeys on Hub (same JWT). Check `GET .../wallets/ledger-type/NVNM_NEXT` first; if missing, generate → derive → set wallet. HubKeys ledger is `NVNM_NEXT`.
 6. Register a symbol = `addRegistry` (create the registry documents will sync into).
 7. Save `registry` on the row. Emit `HubSymbolRegisteringSucceededEvent`.
 8. Grant **editor** on that registry to the **Measurabl identity** (registry scope: empty checksum). Hub `POST /ledgers/write` → `grantRole(registryId, "", measurablIdentity, "editor")`. The registry creator is already admin; this is what lets the Measurabl identity call `addRecord` later.

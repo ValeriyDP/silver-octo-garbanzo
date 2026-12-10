@@ -15,7 +15,7 @@ tags:
 
 **Sources**: `inveniam.io` Measurabl anchoring branch versus `origin/develop` (211 files, ~12.5k insertions). `apps/hub-service/src/organisation-provisioning/`, `deal-anchoring/`, `secure-storage/`, `integration-keys/`, `transactions/`, `config/environment.ts`, `shared-modules/Events/Hub/Onboarding/`, deals-service integration settings.
 
-**Last updated**: 2026-10-09
+**Last updated**: 2026-12-10
 
 ---
 
@@ -31,9 +31,9 @@ Existing IO Hub Service sync via THE HUB requires an IO user, a `data_room_file_
 
 IO Hub Service (`inv-hub-ms`) therefore, using THE HUB as a black box:
 
-1. Establishes THE HUB organisation (org, NVNM profile, org wallet, HubKeys, webhook).
+1. Establishes THE HUB organisation (org, `NVNM_NEXT` profile, org wallet, HubKeys, webhook).
 2. Creates THE HUB Identity for the Measurabl portfolio.
-3. Registers an NVNM registry as that Identity when the deal has none.
+3. Registers an `NVNM_NEXT` registry as that Identity when `deal_anchors.registry` is empty.
 4. Syncs the document onto that registry.
 
 IO orchestrates. THE HUB holds keys and submits the ledger write. Nothing in THE HUB is modified for that.
@@ -49,7 +49,7 @@ IO orchestrates. THE HUB holds keys and submits the ledger write. Nothing in THE
 | Org wallet | HD `m/44'/60'/0'/0/0`. THE HUB stores the derived key pair. IO stores the encrypted org mnemonic. |
 | Identity wallet | Later leaf on the same mnemonic. Keys remain on THE HUB. |
 | HubKeys | THE HUB `tokenization` credentials for `POST /auth/service-login`. IO Hub Service writes them to IO Vault at organisation scope. |
-| Registry | NVNM container (`addRegistry`, then `addRecord`). Id stored on `deal_anchors.registry`. |
+| Registry | `NVNM_NEXT` container (`addRegistry`, then `addRecord`). UI label is NVNM. `HubLedgerTypeEnum.NVNM` is NVNM L2 (UI label NVNM L2) and is read-only while `ENABLE_NVNM_NEXT` is not the string `false`. The writable id is `deal_anchors.registry`. A previous L2 id, if the migration moved one, is `deal_anchors.nvnm_l2_registry` and is not read by this chain. |
 | Chain of Responsibility (CoR) | Ordered ensure-steps for one inbound event (`RunOrganisationProvisioningCommand`, `RunPortfolioProvisioningCommand`, then registry and document). Each step GET-or-create, then `setNext`. |
 
 Code retains THE HUB resource names (`EnsureHubOrg`, `EnsureHubIdentity`, `EnsureHubWallet`).
@@ -60,16 +60,16 @@ A single ingest (slim of `HubDocumentSyncingRequestedEvent`) mixed two lifetimes
 
 The contract is two events, consumed by IO Hub Service only. `EventToMSMap` lists both as `hub`. There is no document-only queue and no second topic. Cluster: the env SNS topic (usually `*.fifo`) and the existing IO Hub Service SQS subscription (`msList=["hub"]`). Local: Rabbit `dev-exchange`. Types: `shared-modules/Events/Hub/Onboarding/`.
 
-`OrganizationToHubProvision` creates or reuses THE HUB org relation and **stops**. It is not the document ingest. It does not create an Identity, registry, or document. The document event is `ClientDLTTransaction`.
+`OrganisationToHubProvision` creates or reuses THE HUB org relation and **stops**. It is not the document ingest. It does not create an Identity, registry, or document. The document event is `ClientDLTTransaction`.
 
 ```ts
-export interface OrganizationToHubProvisionPayload {
+export interface OrganisationToHubProvisionPayload {
   organisationId: string;
   organisationName: string;
 }
 ```
 
-`ClientDLTTransaction` requires `io_hub_organisation_map`. Creates the Identity if missing, registers if `deal_anchors.registry` is empty, then syncs. THE HUB sets ledger to NVNM. IO Hub Service binds only this payload. Extra keys on the envelope are ignored.
+`ClientDLTTransaction` requires `io_hub_organisation_map`. Creates the Identity if missing, registers if `deal_anchors.registry` is empty, then syncs. IO Hub Service sets `ledgerType` to `NVNM_NEXT` on Register and Sync. IO Hub Service binds only this payload. Extra keys on the envelope are ignored.
 
 ```ts
 export interface ClientDLTTransactionPayload {
@@ -115,7 +115,7 @@ Replay after configuration is corrected.
 Local (Rabbit):
 
 ```bash
-./apps/hub-service/scripts/emit-organization-to-hub-provision.sh <organisationId> "<organisationName>"
+./apps/hub-service/scripts/emit-organisation-to-hub-provision.sh <organisationId> "<organisationName>"
 ./apps/hub-service/scripts/emit-client-dlt-transaction.sh
 ```
 
@@ -124,7 +124,7 @@ SNS (env topic, usually `*.fifo`):
 ```bash
 SNS_TOPIC_ARN="<...>" \
 AWS_PROFILE=<...> \
-./apps/hub-service/scripts/emit-organization-to-hub-provision-sns.sh <organisationId> "<organisationName>"
+./apps/hub-service/scripts/emit-organisation-to-hub-provision-sns.sh <organisationId> "<organisationName>"
 
 SNS_TOPIC_ARN="<...>" \
 AWS_PROFILE=<...> \
@@ -151,6 +151,8 @@ The schema is the TypeORM migrations under `apps/hub-service/src/migrations/`. T
 | `1789600000000-add-deal-anchors-pending-document.ts` | `deal_anchors.pending_document` (jsonb, keyed by `taxonomyId`) |
 | `1789548200000-add-io-hub-organisation-map-table.ts` | `io_hub_organisation_map` (`io_organisation_id`, `hub_organisation_id`, `mnemonic_ciphertext`) |
 | `1789700000000-add-io-hub-organisation-map-identity-wallet-index.ts` | `io_hub_organisation_map.identity_wallet_index` (HD leaf counter) |
+| `1789800000000-add-nvnm-next-to-ledger-enum.ts` | `transactions_ledger_enum` value `NVNM_NEXT` |
+| `1789800000001-move-deal-anchor-registry-to-nvnm-l2.ts` | `deal_anchors.nvnm_l2_registry`. Copies a non-empty `registry` there and sets `registry` to `''` so the next sync creates a registry on `NVNM_NEXT` |
 
 Confirm after deploy:
 
@@ -161,35 +163,31 @@ WHERE table_name IN ('deal_anchors', 'io_hub_organisation_map')
 ORDER BY table_name, ordinal_position;
 ```
 
-Required columns: `deal_anchors.pending_document`, `io_hub_organisation_map.mnemonic_ciphertext`, `io_hub_organisation_map.identity_wallet_index`.
+Required columns: `deal_anchors.pending_document`, `deal_anchors.nvnm_l2_registry`, `io_hub_organisation_map.mnemonic_ciphertext`, `io_hub_organisation_map.identity_wallet_index`. Provisioning reads `deal_anchors.registry` only. An empty string after the move is “no registry”.
 
 Cluster env for IO Hub Service (`inv-hub-ms`) is `~/work/inveniam/helm_env_configs`. That repository has no `develop` branch; the Measurabl anchoring branch is compared to `origin/master`. The inveniam.io chart (`helm/configs/hub.yaml`) does not add these variables.
 
-New keys are in `apps/inveniam/values/hub.yaml.gotmpl`. Admin credentials stay in Vault KV (paths only; values are not in git). The other three are rendered from values:
+`apps/inveniam/values/hub.yaml.gotmpl` renders the active-ledger keys. It does not render `HUB_ADMIN_EMAIL`, `HUB_ADMIN_PASSWORD`, `HUB_ON_COMPLETE_WEBHOOK_URL`, `EVM_NVNM_URL`, or `HUB_MS_VAULT_TSE_PATH`.
 
 ```gotmpl
-HUB_ADMIN_EMAIL: vault://{{ $vaultKv }}/service/hub/thehub/admin/email
-HUB_ADMIN_PASSWORD: vault://{{ $vaultKv }}/service/hub/thehub/admin/password
-HUB_ON_COMPLETE_WEBHOOK_URL: "https://{{ .Values | getOrNil "url_api" | default (printf "%s-api.%s" $env .Values.zone_name) }}/hub/transactions/on-complete"
-EVM_NVNM_URL: {{ .Values.blockchain_nvnm_network_rpc }}
-HUB_MS_VAULT_TSE_PATH: {{ .Values | getOrNil "hub_ms_vault_tse_path" | default (printf "inveniam-%s-hub-tse" $env) }}
+NVNM_NETWORK_TYPE: "{{ .Values.blockchain_nvnm_network_type }}"
+NVNM_NEXT_NETWORK_TYPE: "{{ .Values.blockchain_nvnm_next_network_type }}"
+NVNM_NEXT_NETWORK_URL: "{{ .Values.blockchain_nvnm_next_network_url }}"
+ENABLE_NVNM_NEXT: "{{ .Values.enable_nvnm_next }}"
 ```
 
 | Variable | Source | Role |
 | --- | --- | --- |
-| `HUB_ADMIN_EMAIL` / `HUB_ADMIN_PASSWORD` | Vault `service/hub/thehub/admin/{email,password}` | `POST {HUB_URL}/auth/login` for onboard |
-| `HUB_ON_COMPLETE_WEBHOOK_URL` | `https://{url_api or {env}-api.{zone}}/hub/transactions/on-complete` | THE HUB POSTs here. Cluster is `https://` hostname. Local compose may use `http://IPv4:port/...`. Not a Kubernetes service DNS name |
-| `EVM_NVNM_URL` | `blockchain_nvnm_network_rpc` | NVNM JSON-RPC: THE HUB connection profile, identity `eth_estimateGas`, parent top-up |
-| `HUB_MS_VAULT_TSE_PATH` | `hub_ms_vault_tse_path`, else `inveniam-{env}-hub-tse` | Transit mount. Local compose / app default is `inv-hub-tse`. No env overlay sets `hub_ms_vault_tse_path` today |
+| `NVNM_NEXT_NETWORK_TYPE` | `blockchain_nvnm_next_network_type` | `networkType.NVNM_NEXT`. THE HUB profile `config.networkId`. Vault HubKeys path segment. Code default `testnet` |
+| `NVNM_NEXT_NETWORK_URL` | `blockchain_nvnm_next_network_url` | `networkUrl.NVNM_NEXT`. THE HUB profile `config.url`, identity `eth_estimateGas`, parent top-up. Code default `https://rpc.nvnm.testnet.nvnmchain.io` |
+| `ENABLE_NVNM_NEXT` | `enable_nvnm_next` | Unset or any value other than `false` (case-insensitive): `NVNM_NEXT` is writable and `NVNM` (NVNM L2) is read-only. The string `false`: `NVNM_NEXT` writes are rejected in `LedgerIOProvider.write` |
+| `NVNM_NETWORK_TYPE` | `blockchain_nvnm_network_type` | `networkType.NVNM`. Used only to load the shared InveniamToken ABI (`getContractABI(NVNM)`). Not the provisioning RPC |
+| `HUB_ADMIN_EMAIL` / `HUB_ADMIN_PASSWORD` | Not in the gotmpl. Local compose reads the shell. Cluster must supply them or the org chain stops on missing env | `POST {HUB_URL}/auth/login` for onboard |
+| `HUB_ON_COMPLETE_WEBHOOK_URL` | Not in the gotmpl. If unset, code uses `http://host.docker.internal:{PORT}/{URL_PREFIX}/transactions/on-complete` (`PORT` default `8887`, prefix default `hub`). Local compose sets `http://host.docker.internal:8893/hub/transactions/on-complete` | THE HUB POSTs here. Cluster needs an `https://` hostname. Not a Kubernetes service DNS name |
+| `HUB_MS_VAULT_TSE_PATH` | Not in the gotmpl. Code default and local compose: `inv-hub-tse` | Transit mount. A cluster mount `inveniam-<env>-hub-tse` is used only when this variable is set to that path |
+| `EVM_NVNM_URL` | Not in this gotmpl. Maps to `networkUrl.NVNM` | Not read by organisation-provisioning |
 
-`blockchain_nvnm_network_rpc` (vs `master`):
-
-| Class | Value |
-| --- | --- |
-| Non-live (`apps/inveniam/configs/defaults.yaml`) | `https://evm.testnet.nvnmchain.io` |
-| Live overlays (`apps/inveniam/configs/environments/`) | `https://evm.nvnmchain.io` |
-
-An overlay that sets `blockchain_nvnm_network_type: mainnet` without `blockchain_nvnm_network_rpc` inherits the non-live RPC.
+Non-live `defaults.yaml`: `enable_nvnm_next: true`, next network type `testnet`, URL `https://rpc.nvnm.testnet.nvnmchain.io`. Some live overlays set `enable_nvnm_next` to `false` and `blockchain_nvnm_next_network_url` to `https://rpc.nvnm.mainnet.nvnmchain.io`. This chain always writes `ledgerType: NVNM_NEXT`, so a `false` flag rejects Register and Sync.
 
 Already present in the same gotmpl (`envVariables`). `HUB_MS_VAULT_ENDPOINT` must be IO Vault, not THE HUB Vault:
 
@@ -199,12 +197,12 @@ Already present in the same gotmpl (`envVariables`). `HUB_MS_VAULT_ENDPOINT` mus
 | `HUB_MS_VAULT_ENDPOINT` | `.Values.vault_address` | That env’s **IO** Vault. Not `vault-hub-*` |
 | `HUB_MS_VAULT_ROLE` | `vault_role`, else `{Environment.Name}-cluster-inv-hub-pod-role` (compose: `$USER`) | The IO Hub Service (`inv-hub-ms`) role on that cluster |
 | `HUB_MS_VAULT_KV` | `hub-{env}-inveniam` | Existing IO KV for HubKeys |
-| `NVNM_NETWORK_TYPE` | `blockchain_nvnm_network_type` (non-live default `testnet`; live overlays `mainnet`) | THE HUB profile `networkId` |
+| `NVNM_NETWORK_TYPE` | `blockchain_nvnm_network_type` (non-live default `testnet`; live overlays that set it use `mainnet`) | ABI lookup for `NVNM`, not the `NVNM_NEXT` profile |
 | `HUB_WRITE_API_VERSION` | `ms_hub_write_api_version` (`v3` in `defaults.yaml`) | `v3` on this path (job id, then poll). Writes are only v1 or v3; there is no write API v2. Wallet “v2” is only the `x-hub-access-key` header |
 
 Optional quote knobs are not in `helm_env_configs`. Code defaults: `NVNM_GAS_PRICE_HEADROOM_PERCENT` (`120`), `NVNM_ADD_RECORD_EOA_GAS_STAND_IN` (`166014`).
 
-On each IO Vault the transit mount path must equal `HUB_MS_VAULT_TSE_PATH` (`inv-hub-tse` locally; `inveniam-<env>-hub-tse` on cluster unless overridden):
+On each IO Vault the transit mount path must equal `HUB_MS_VAULT_TSE_PATH`. The code default is `inv-hub-tse`. The gotmpl does not set the variable, so a cluster pod uses `inv-hub-tse` until the env is set. Use `inveniam-<env>-hub-tse` only on the Vault where that path is the value of `HUB_MS_VAULT_TSE_PATH`:
 
 ```bash
 export VAULT_ADDR=<this env IO Vault URL>
@@ -223,11 +221,11 @@ path "inveniam-<env>-hub-tse/decrypt/+" { capabilities = ["update"] }
 
 Decrypt is required. Ciphertext lives on the map row, not in Vault KV. THE HUB is unchanged. IO continues to write organisation HubKeys to the existing IO Vault KV.
 
-The app’s key name is the IO organisation UUID: `update` `inveniam-<env>-hub-tse/keys/{ioOrg}`, encrypt, store ciphertext, later decrypt with that ciphertext. Local compose mount is `inv-hub-tse`.
+The app’s key name is the IO organisation UUID: `update` `$HUB_MS_VAULT_TSE_PATH/keys/{ioOrg}`, encrypt, store ciphertext, later decrypt with that ciphertext.
 
-After deploy: tables exist, the five new env vars are set, Vault endpoint is IO Vault, the role can encrypt and decrypt on the TSE path THE HUB is configured to use, THE HUB can reach the webhook (THE HUB 1301 = unreachable, 1307 = bad URL shape). Logs use the marker `client-provisioning`. TSE failures look like Vault 403 or “Couldn’t create Vault transit secret”. Grep `required env is missing` when a chain fails before THE HUB login.
+After deploy: the new columns exist, `NVNM_NEXT_NETWORK_URL` is the RPC this chain calls, Vault endpoint is IO Vault, admin email and password are set, `HUB_ON_COMPLETE_WEBHOOK_URL` is a URL THE HUB can POST (the unset fallback is `host.docker.internal`), and the role can encrypt and decrypt on the TSE path the process actually uses. THE HUB 1301 = unreachable, 1307 = bad URL shape. Logs use the marker `client-provisioning`. TSE failures look like Vault 403 or “Couldn’t create Vault transit secret”. Grep `required env is missing` when a chain fails before THE HUB login. The same gotmpl sets `HANDLE_MESSAGE_TIMEOUT` to `900000`. The funding budget in `identity-wallet-funds-poll.ts` is still a 180s ceiling (transfer 60s + poll 90s).
 
-This work does not create FusionAuth users. Organisation wallet native funding is part of onboard (`OrganizationToHubProvision`), not a later step. THE HUB itself is unchanged.
+This work does not create FusionAuth users. Organisation wallet native funding is part of onboard (`OrganisationToHubProvision`), not a later step. THE HUB itself is unchanged.
 
 ## IO organisation
 
@@ -237,7 +235,7 @@ This work does not create FusionAuth users. Organisation wallet native funding i
 ./create-org.sh "<org name>" <existing_user_id>
 ```
 
-Output `ORG_ID` is `organisationId` for `OrganizationToHubProvision`. Do not insert an organisation row in SQL.
+Output `ORG_ID` is `organisationId` for `OrganisationToHubProvision`. Do not insert an organisation row in SQL.
 
 ## Deal projection
 
@@ -251,7 +249,7 @@ Portfolio for signing: `portfolio_id` when `parent_portfolio_ids` is empty (deal
 
 `registry` and `pending_document` are written later, by provisioning, not by the projector. ClientDLT must not create a stub row. If the deal was never projected, Register has nothing to join.
 
-## OrganizationToHubProvision
+## OrganisationToHubProvision
 
 Implementation is in IO Hub Service: `apps/hub-service/src/organisation-provisioning/`. The module was named `hub-onboarding`, then `client-provisioning`, then `organisation-provisioning` (IO organisation vocabulary).
 
@@ -259,21 +257,21 @@ It is not part of `tokenization`. That module uses `/auth/service-login` and org
 
 `RunOrganisationProvisioningCommand` is a Chain of Responsibility (CoR) of ensure-steps. Each THE HUB resource is GET, reuse if present, otherwise POST.
 
-First step: required env. Missing THE HUB URL, admin, webhook, NVNM network, NVNM URL, or Vault endpoint / role / KV: log `OrganizationToHubProvision` and `{ organisationId, organisationName }`, throw, stop.
+First step: required env (`ORGANISATION_PROVISIONING_ENV_KEYS`): `hub.url`, `hub.adminEmail`, `hub.adminPassword`, `hub.onCompleteWebhookUrl`, `networkType.NVNM_NEXT`, `networkUrl.NVNM_NEXT`, `vault.endpoint`, `vault.role`, `vault.kv`. Document resume omits the webhook and `networkType.NVNM_NEXT` (`DOCUMENT_PROVISIONING_ENV_KEYS`) and still requires `networkUrl.NVNM_NEXT`. `NVNM_NEXT` type and URL have code defaults, so they are not empty when the env vars are unset. Admin email and password have no default. The webhook default is the `host.docker.internal` URL above, so a missing cluster webhook does not fail this check. On a real miss: log `OrganisationToHubProvision` and `{ organisationId, organisationName }`, throw, stop.
 
 `EnsureHubOrgStep` looks up the map by IO org. Hit: use `hubOrganisationId`. Miss: admin login, `POST /organizations` with `organisationName`, save both ids on `io_hub_organisation_map`.
 
-`SetNvnmNetworkStep` GETs THE HUB connection profile. If NVNM is missing, POST `{ networkId, url }` from `NVNM_NETWORK_TYPE` and `EVM_NVNM_URL`.
+`SetNvnmNetworkStep` GETs THE HUB connection profile and reuses a row whose `ledgerType` is `NVNM_NEXT`. If that row is missing, POST `{ ledgerType: NVNM_NEXT, config: { networkId, url } }` from `NVNM_NEXT_NETWORK_TYPE` and `NVNM_NEXT_NETWORK_URL`. Log text still says “NVNM profile”.
 
-`EnsureHubWalletStep` is org-only. GET wallets for NVNM. If none: THE HUB `generate` a 12-word mnemonic, `derive` `m/44'/60'/0'/0/0`, `POST` the address and private key onto the org. THE HUB keeps the key pair. THE HUB’s `generateWalletKeys` returns a bip39 phrase and persists nothing; `deriveKeysFromMnemonic` returns `{ privateKey, address }` in memory. Treating “the phrase reached THE HUB” as a security defect was rejected: THE HUB has no mnemonic storage by design. IO retains the phrase so later leaves can be derived from the same seed.
+`EnsureHubWalletStep` is org-only. GET `/organizations/{hubOrgId}/wallets/ledger-type/NVNM_NEXT`. If none: THE HUB `generate` a 12-word mnemonic, `derive` `m/44'/60'/0'/0/0`, `POST` the address and private key with `ledgerType: NVNM_NEXT`. THE HUB keeps the key pair. THE HUB’s `generateWalletKeys` returns a bip39 phrase and persists nothing; `deriveKeysFromMnemonic` returns `{ privateKey, address }` in memory. Treating “the phrase reached THE HUB” as a security defect was rejected: THE HUB has no mnemonic storage by design. IO retains the phrase so later leaves can be derived from the same seed.
 
 `InsertOrgMnemonicInTransitStep` runs only when a wallet was just created (mnemonic still on context). It creates `inv-hub-tse/keys/{ioOrg}`, encrypts, and stores ciphertext on `io_hub_organisation_map.mnemonic_ciphertext`. Replay against an existing wallet skips the step (no mnemonic on context). Decrypt ACL is IO Hub Service only. The phrase is not stored in THE HUB app storage, not mixed into HubKeys, and not written to `hub-tse/`.
 
 `SaveScopedKeysStep` GET credentials-configurator for that org wallet, or POST and decode `privateKeyData` into `hubKey` / `hubPrivate`.
 
-`EnsureHubWebhookStep` GET webhooks for the org. If the configured URL is absent, POST `{ name, url, isSignatureEnabled: true, organizationId }` to `hub/transactions/on-complete`. URL: `HUB_ON_COMPLETE_WEBHOOK_URL`. Local default: `http://host.docker.internal:8893/hub/transactions/on-complete`, resolved to IPv4 before POST. THE HUB accepts `http://IPv4:port/...` or `https://domain/...`.
+`EnsureHubWebhookStep` GET webhooks for the org. If the configured URL is absent, POST `{ name, url, isSignatureEnabled: true, organizationId }` to `hub/transactions/on-complete`. URL: `HUB_ON_COMPLETE_WEBHOOK_URL`, resolved to IPv4 before POST when it is `host.docker.internal`. THE HUB accepts `http://IPv4:port/...` or `https://domain/...`.
 
-`InsertHubKeysInVaultStep` skips if org-level NVNM keys already exist in Vault. Else `SetIntegrationKeysCommand` at organisation scope. Portfolio keys stay on THE HUB.
+`InsertHubKeysInVaultStep` skips if organisation-scope `NVNM_NEXT` keys already exist. Else `SetIntegrationKeysCommand` with `ledgerType: NVNM_NEXT`. Vault path is `{HUB_MS_VAULT_KV}/data/Credentials/{ioOrganisationId}/NVNM_NEXT/{NVNM_NEXT_NETWORK_TYPE}`. A 404 on that path is a missing secret, then the write. Portfolio keys stay on THE HUB. The gas quote still loads the InveniamToken ABI with `getContractABI(NVNM)` because the two ledgers share that ABI; the JSON-RPC URL is `networkUrl.NVNM_NEXT`.
 
 `CompleteOrganisationProvisioningStep` marks the context done and **does not** start portfolio, registry, or sync.
 
@@ -292,7 +290,7 @@ Sequence:
 
 ```plantuml
 @startuml
-title OrganizationToHubProvision → organisation relation only
+title OrganisationToHubProvision → organisation relation only
 
 skinparam sequenceMessageAlign center
 skinparam sequence {
@@ -307,7 +305,7 @@ participant "THE HUB\n(NVNM access)" as Hub
 participant "IO Vault" as Vault
 database "io_hub_organisation_map" as Map
 
-Bus -> IO ++ #E8DEF8 : OrganizationToHubProvision
+Bus -> IO ++ #E8DEF8 : OrganisationToHubProvision
 IO --> Bus : ack
 note right of IO : organisationId + organisationName
 
@@ -345,13 +343,13 @@ alt NVNM profile exists
   note right : use existing profile
 else no NVNM profile
   Hub --> IO -- : 200 empty / no NVNM
-  IO -> Hub ++ #FFFFFF : POST /connection-profile/organization/{hubOrgId}\n{ ledgerType: NVNM, networkId, url }
+  IO -> Hub ++ #FFFFFF : POST /connection-profile/organization/{hubOrgId}\n{ ledgerType: NVNM_NEXT, config: { networkId, url } }
   Hub --> IO -- : 201 profile created
 end
 
 == EnsureHubWalletStep (organisation) ==
 
-IO -> Hub ++ #FFFFFF : GET /organizations/{hubOrgId}/wallets/ledger-type/NVNM
+IO -> Hub ++ #FFFFFF : GET /organizations/{hubOrgId}/wallets/ledger-type/NVNM_NEXT
 alt org wallet exists
   Hub --> IO -- : 200 [{ id: hubWalletId }]
   note right : use existing org wallet
@@ -370,7 +368,7 @@ end
 
 == Organisation wallet top-up ==
 
-note right of IO : onboard is not complete until the org wallet holds native NVNM\\naddress from THE HUB UI or GET .../wallets/ledger-type/NVNM\\nsame network as EVM_NVNM_URL. This pile later pays Identities
+note right of IO : onboard is not complete until the org wallet holds native token\\naddress from THE HUB UI or GET .../wallets/ledger-type/NVNM_NEXT\\nsame network as NVNM_NEXT_NETWORK_URL. This pile later pays Identities
 
 == SaveScopedKeysStep ==
 
@@ -399,7 +397,7 @@ end
 
 == InsertHubKeysInVaultStep ==
 
-IO -> Vault ++ #FFFFFF : GET hub/Credentials/{ioOrg}/NVNM/{network}
+IO -> Vault ++ #FFFFFF : GET {kv}/data/Credentials/{ioOrg}/NVNM_NEXT/{networkType}
 alt org HubKeys already in Vault
   Vault --> IO -- : 200 secret
   note right : skip write
@@ -420,7 +418,7 @@ deactivate IO
 
 `ClientDLTTransaction` starts `RunPortfolioProvisioningCommand`. Env check first, same THE HUB / NVNM / Vault keys, replay body is the ClientDLT payload.
 
-`ResolveHubOrganisationStep` reads the map only. Missing row: fail. `OrganizationToHubProvision` must have completed first.
+`ResolveHubOrganisationStep` reads the map only. Missing row: fail. `OrganisationToHubProvision` must have completed first.
 
 `EnsureHubIdentityStep` loads `deal_anchors` by `dealId`, takes `portfolioId` or `parentPortfolioIds[0]`, and searches THE HUB users by `{portfolioId}@measurabl.com`. Miss: `POST /users` `{ firstName: Measurabl, lastName: Portfolio, email }`. `hubIdentityId` is context-only, for the subsequent wallet POST. IO does not persist it. Reconstruction: map → THE HUB org, anchors → portfolio, email → THE HUB `getIdentityByOrgIdAndEmail`.
 
@@ -434,11 +432,11 @@ The portfolio chain uses its own `EnsureHubWalletStep` instance so org and portf
 
 ### Organisation wallet funding
 
-During onboard, after `EnsureHubWalletStep`. Send native NVNM to the organisation NVNM address: THE HUB UI, or `GET {HUB_URL}/organizations/{hubOrganisationId}/wallets/ledger-type/NVNM` (`hubOrganisationId` from `io_hub_organisation_map`). Same network as `EVM_NVNM_URL`. Onboard is not complete until that wallet holds funding. That pile is the parent for Identity top-ups. There is no environment variable for this send.
+During onboard, after `EnsureHubWalletStep`. Send native token to the organisation `NVNM_NEXT` address: THE HUB UI, or `GET {HUB_URL}/organizations/{hubOrganisationId}/wallets/ledger-type/NVNM_NEXT` (`hubOrganisationId` from `io_hub_organisation_map`). Same network as `NVNM_NEXT_NETWORK_URL`. Onboard is not complete until that wallet holds funding. That pile is the parent for Identity top-ups. There is no environment variable for this send.
 
 ### Identity funding
 
-NVNM: the registry creator is admin; other addresses are deny-by-default until `grantRole`. Product requires Identity-signed `addRegistry` and `addRecord` (`userEmail` = the Measurabl email). THE HUB `write()` uses `value = 0`. The Identity must hold native funding before the write. On `ClientDLTTransaction`, the parent org wallet (`/0`) sends native NVNM via ethers on `EVM_NVNM_URL` (`EnsureRegistryFundsStep` / `EnsureDocumentFundsStep`). Do not send native token to Identity wallets by hand. Do not put the top-up in THE HUB `write()` value.
+NVNM: the registry creator is admin; other addresses are deny-by-default until `grantRole`. Product requires Identity-signed `addRegistry` and `addRecord` (`userEmail` = the Measurabl email). THE HUB `write()` uses `value = 0`. The Identity must hold native funding before the write. On `ClientDLTTransaction`, the parent org wallet (`/0`) sends native token via ethers on `NVNM_NEXT_NETWORK_URL` (`EnsureRegistryFundsStep` / `EnsureDocumentFundsStep`). Register and Sync payloads set `ledgerType: NVNM_NEXT`. `LedgerIOProvider.write` rejects that ledger when `ENABLE_NVNM_NEXT` is `false`. Do not send native token to Identity wallets by hand. Do not put the top-up in THE HUB `write()` value.
 
 THE HUB `/ledgers/estimate` always uses the org wallet as `from`, including when `userEmail` is set. THE HUB controller resolves the identity wallet and passes `userWallet`; `ProcessTransactionService.estimate` omits it and connects with `orgWallet`. A `userWallet` branch in that service is commented out. `write` in the same service uses `isIndividual ? userWallet : orgWallet`. An org-wallet estimate of `addRecord` on an identity-created registry returns `unauthorized`. Register and Sync do not call THE HUB estimate.
 
@@ -472,7 +470,7 @@ On success the existing `HubSymbolRegisteringSucceededEvent` is published (`User
 
 ```ts
 export interface HubSymbolRegisteringSucceededEventPayload {
-  ledgerType: HubLedgerTypeEnum; // NVNM
+  ledgerType: HubLedgerTypeEnum; // NVNM_NEXT
   transactionType: TransactionTypeEnum;
   dealId: string;
   userId: string;
@@ -560,7 +558,7 @@ alt mapping exists
   note right : use known id from IO db
 else no mapping
   Map --> IO -- : empty
-  note right of IO : fail. run OrganizationToHubProvision first
+  note right of IO : fail. run OrganisationToHubProvision first
 end
 
 == EnsureHubIdentityStep ==
@@ -734,7 +732,7 @@ Persisting `taxonomyId` on `transactions` so async `onComplete` can emit it is u
 
 | Decision                            | Selected                                                                         | Rejected                                                                                      |
 | ----------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Inbound                             | `OrganizationToHubProvision` + `ClientDLTTransaction`                            | Reuse `HubDocumentSyncingRequestedEvent`                                                      |
+| Inbound                             | `OrganisationToHubProvision` + `ClientDLTTransaction`                            | Reuse `HubDocumentSyncingRequestedEvent`                                                      |
 | Register + sync                     | One ClientDLT; existing registry → sync; else park and wait for register webhook | Two inbound events; registry poll                                                             |
 | Feedback                            | Existing Succeeded / Failed pair                                                 | Measurabl-only emit                                                                           |
 | Persistence                         | Existing `transactions`                                                          | Second provision job table; `hash` column                                                     |
@@ -771,4 +769,4 @@ Do not change THE HUB or `transactions` write idempotency from `organisation-pro
 
 **`taxonomyId` at emit.** Unsolved. This is the required IO correlation key (`data_room_file_taxonomies.id`). Without a real row, park, `onComplete` emit, data-room status update, and the Synced badge do not run. THE HUB may still write the chain. Options are listed under File Synced status.
 
-**Deploy.** `helm_env_configs` on the Measurabl anchoring branch versus `origin/master` already wires the five new IO Hub Service keys in `apps/inveniam/values/hub.yaml.gotmpl`. Attach transit decrypt on each IO Vault at `HUB_MS_VAULT_TSE_PATH` (`inveniam-{env}-hub-tse` on cluster; `inv-hub-tse` locally). Confirm live overlays set `blockchain_nvnm_network_rpc` when `blockchain_nvnm_network_type` is `mainnet`; otherwise the non-live RPC is inherited. This chain writes organisation HubKeys and signs via `userEmail`; do not assume portfolio keys in Vault. Native funding on THE HUB org wallet is part of onboard, not an environment variable.
+**Deploy.** `apps/inveniam/values/hub.yaml.gotmpl` renders `NVNM_NEXT_NETWORK_TYPE`, `NVNM_NEXT_NETWORK_URL`, and `ENABLE_NVNM_NEXT`. It does not render admin credentials, `HUB_ON_COMPLETE_WEBHOOK_URL`, or `HUB_MS_VAULT_TSE_PATH`. Without those, onboard either stops on missing admin or posts the `host.docker.internal` webhook and uses transit mount `inv-hub-tse`. Attach decrypt on the mount the process actually uses. A live overlay with `enable_nvnm_next: false` rejects this chain’s `NVNM_NEXT` writes. HubKeys are organisation-scope `NVNM_NEXT`. Native funding of the org wallet is part of onboard, not an environment variable.

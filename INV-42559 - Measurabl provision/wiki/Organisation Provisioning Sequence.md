@@ -11,23 +11,23 @@ tags:
 
 # Organisation Provisioning Sequence
 
-**Summary**: Two inbound events. `OrganizationToHubProvision` sets up the Hub org relation and stops. `ClientDLTTransaction` (was `MeasurablDLTTransaction`) uses that mapping, then portfolio → registry → document.
+**Summary**: Two inbound events. `OrganisationToHubProvision` sets up the Hub org relation and stops. `ClientDLTTransaction` (was `MeasurablDLTTransaction`) uses that mapping, then portfolio → registry → document.
 
 **Sources**: `apps/hub-service/src/organisation-provisioning/`; [Organisation Provisioning Chain](Hub%20Onboarding%20Chain.md); [Identity Wallet Signing](Identity%20Wallet%20Signing.md).
 
-**Last updated**: 2026-09-22
+**Last updated**: 2026-12-10
 
 ---
 
-`OrganizationToHubProvision`: `organisationId`, `organisationName`. Creates or reuses Hub org, NVNM profile, org wallet, HubKeys, webhook, Vault keys. Does **not** start portfolio, registry, or sync.
+`OrganisationToHubProvision`: `organisationId`, `organisationName`. Creates or reuses Hub org, `NVNM_NEXT` profile, org wallet, HubKeys, webhook, Vault keys. Does **not** start portfolio, registry, or sync.
 
 `ClientDLTTransaction`: `dealId`, `taxonomyId`, `organisationId`, `uri`, `checksum`, `checksumAlgo`. Requires a row in `io_hub_organisation_map`. Portfolio for Identity email comes from `deal_anchors`: `portfolioId` when `parentPortfolioIds` is empty, else `parentPortfolioIds[0]`. Hub provides access to NVNM; we send a register-registry or sync-document transaction.
 
-## OrganizationToHubProvision
+## OrganisationToHubProvision
 
 ```plantuml
 @startuml
-title OrganizationToHubProvision → organisation relation only
+title OrganisationToHubProvision → organisation relation only
 
 skinparam sequenceMessageAlign center
 skinparam sequence {
@@ -42,7 +42,7 @@ participant "Hub API\n(NVNM access)" as Hub
 participant "IO Vault" as Vault
 database "io_hub_organisation_map" as Map
 
-Bus -> IO ++ #E8DEF8 : OrganizationToHubProvision
+Bus -> IO ++ #E8DEF8 : OrganisationToHubProvision
 IO --> Bus : ack
 note right of IO : organisationId + organisationName
 
@@ -80,13 +80,13 @@ alt NVNM profile exists
   note right : use existing profile
 else no NVNM profile
   Hub --> IO -- : 200 empty / no NVNM
-  IO -> Hub ++ #FFFFFF : POST /connection-profile/organization/{hubOrgId}\n{ ledgerType: NVNM, networkId, url }
+  IO -> Hub ++ #FFFFFF : POST /connection-profile/organization/{hubOrgId}\n{ ledgerType: NVNM_NEXT, config: { networkId, url } }
   Hub --> IO -- : 201 profile created
 end
 
 == EnsureHubWalletStep (organisation) ==
 
-IO -> Hub ++ #FFFFFF : GET /organizations/{hubOrgId}/wallets/ledger-type/NVNM
+IO -> Hub ++ #FFFFFF : GET /organizations/{hubOrgId}/wallets/ledger-type/NVNM_NEXT
 alt org wallet exists
   Hub --> IO -- : 200 [{ id: hubWalletId }]
   note right : use existing org wallet
@@ -105,7 +105,7 @@ end
 
 == Organisation wallet top-up ==
 
-note right of IO : onboard is not complete until the org wallet holds native NVNM\\naddress from THE HUB UI or GET .../wallets/ledger-type/NVNM\\nsame network as EVM_NVNM_URL. This pile later pays Identities
+note right of IO : onboard is not complete until the org wallet holds native token\\naddress from THE HUB UI or GET .../wallets/ledger-type/NVNM_NEXT\\nsame network as NVNM_NEXT_NETWORK_URL. This pile later pays Identities
 
 == SaveScopedKeysStep ==
 
@@ -190,7 +190,7 @@ alt mapping exists
   note right : use known id from IO db
 else no mapping
   Map --> IO -- : empty
-  note right of IO : fail. run OrganizationToHubProvision first
+  note right of IO : fail. run OrganisationToHubProvision first
 end
 
 == EnsureHubIdentityStep ==
@@ -336,7 +336,7 @@ deactivate IO
 
 | Event | Completes | Starts |
 | --- | --- | --- |
-| `OrganizationToHubProvision` | `CompleteOrganisationProvisioningStep` | — |
+| `OrganisationToHubProvision` | `CompleteOrganisationProvisioningStep` | — |
 | `ClientDLTTransaction` | `CompletePortfolioProvisioningStep` | `RunRegistryProvisioningCommand` |
 | `ClientDLTTransaction` | `CompleteRegistryProvisioningStep` | `RunDocumentProvisioningCommand` when registry already exists |
 | `ClientDLTTransaction` | `CompleteDocumentProvisioningStep` | — |
