@@ -14,7 +14,7 @@
               "type": "markdown",
               "state": {
                 "file": "INV-42559 - Measurabl provision round 2/wiki/Measurabl Organisation HubKeys Sync.md",
-                "mode": "source",
+                "mode": "preview",
                 "source": false,
                 "backlinks": true,
                 "backlinkOpts": {
@@ -90,7 +90,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 380.7265625
+    "width": 380.7265625,
+    "collapsed": true
   },
   "right": {
     "id": "4e44e29efebaa9e9",
@@ -201,14 +202,14 @@
   },
   "active": "89b9fb69a68bdea3",
   "lastOpenFiles": [
-    "Untitled.md",
+    "INV-42559 - Measurabl provision round 2/wiki/Open Questions.md",
     "INV-42559 - Measurabl provision round 2/wiki/Measurabl Organisation HubKeys Sync.md",
+    "Untitled.md",
     "INV-42559 - Measurabl provision round 2/README.md",
     "INV-43987 - Bulk Anchoring/wiki/Open Questions.md",
     "INV-42559 - Measurabl provision round 2/decisions/ADR Template.md",
     "INV-42559 - Measurabl provision round 2/decisions/log.md",
     "INV-42559 - Measurabl provision round 2/decisions/INDEX.md",
-    "INV-42559 - Measurabl provision round 2/wiki/Open Questions.md",
     "INV-42559 - Measurabl provision round 2/wiki/log.md",
     "INV-42559 - Measurabl provision round 2/wiki/index.md",
     "INV-42559 - Measurabl provision round 2/raw/Do Not Edit.md",

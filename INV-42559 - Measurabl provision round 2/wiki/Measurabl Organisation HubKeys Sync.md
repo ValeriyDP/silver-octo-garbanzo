@@ -23,22 +23,19 @@ The ledger is L1. The code value is `NVNM_NEXT`. The UI label is NVNM (source: `
 
 `OrganisationToHubProvision` and `ClientDLTTransaction` are not part of this path.
 
-## Already done outside IO
+## Manual actions
 
-- Integration keys exist on THE HUB.
-- The organisation wallet holds native L1 token.
-- THE HUB webhook already reaches IO Hub Service at `POST /hub/transactions/on-complete` (source: `transactions.controller.ts`).
+These actions are manual. Everything after the click is the current implementation.
 
-## Manual customer actions
-
-| Step | Action | Where |
+| Step | Who acts | Where |
 | --- | --- | --- |
-| 1 | Upload the HubKeys to the IO organisation for NVNM (L1) | Organisation HubKeys. `POST /hub/integration-keys` (source: `integration-keys`) |
-| 2 | Create the deal | Deals |
-| 3 | Register the symbol on that deal for NVNM | Deal → Apps & Integrations → Register symbol |
-| 4 | Connect a data room storage provider | Data room |
-| 5 | Upload the file | Data room |
-| 6 | Click Sync on that file for NVNM | File → Sync |
+| Integration keys exist on THE HUB, and the organisation wallet holds native L1 token. The webhook already reaches IO Hub Service. | Already done outside IO | THE HUB |
+| Upload those keys to the IO organisation for L1. The screen label is NVNM. The API is `POST /hub/integration-keys`. | Customer, organisation admin | IO organisation HubKeys |
+| Create the deal | Customer | Deals |
+| Register the symbol on that deal for NVNM | Customer | Deal → Apps & Integrations → Register symbol |
+| Connect a data room storage provider | Customer | Data room |
+| Upload the file | Customer | Data room |
+| Click Sync on that file for NVNM | Customer | File → Sync |
 
 Register symbol connects the ledger. Sync is one request: `POST /dataroom/taxonomy/create-request/{fileId}` (source: `data-room.controller.ts`). That request creates the taxonomy and emits `HubDocumentSyncingRequestedEvent`. The IO user who clicks Sync is the user on that request.
 
@@ -81,19 +78,19 @@ IO --> Deals : HubSymbolRegisteringSucceededEvent\nsymbol Active, ledger connect
 
 User -> DR : Connect data room storage
 User -> DR : Upload file
-User -> DR : Click Sync for NVNM
+User --> DR : Click Sync for NVNM
 
 == Current document transaction ==
 
-DR -> DR : POST /dataroom/taxonomy/create-request/{fileId}\ntaxonomy row created
-DR -> IO : HubDocumentSyncingRequestedEvent\nsymbol, taxonomyId
+DR --> DR : POST /dataroom/taxonomy/create-request/{fileId}\ntaxonomy row created
+DR --> IO : HubDocumentSyncingRequestedEvent\nsymbol, taxonomyId
 IO -> Vault : Read organisation HubKeys
 IO -> Hub : Sync document as the organisation wallet
 note over Hub : Inside THE HUB stays out of scope
-Hub -> IO : POST /hub/transactions/on-complete
-IO -> DR : HubDocumentSyncingSucceededEvent
-DR -> DR : Taxonomy status Succeed
-DR -> User : File shows Synced
+Hub --> IO : POST /hub/transactions/on-complete
+IO --> DR : HubDocumentSyncingSucceededEvent
+DR --> DR : Taxonomy status Succeed
+DR --> User : File shows Synced
 
 @enduml
 ```
