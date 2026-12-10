@@ -31,7 +31,7 @@ Existing IO Hub Service sync via THE HUB requires an IO user, a `data_room_file_
 
 IO Hub Service (`inv-hub-ms`) therefore, using THE HUB as a black box:
 
-1. Establishes THE HUB organisation (org, `NVNM_NEXT` profile, org wallet, HubKeys, webhook).
+1. Establishes THE HUB organisation (org, `NVNM_NEXT` (L1) profile, org wallet, HubKeys, webhook).
 2. Creates THE HUB Identity for the Measurabl portfolio.
 3. Registers an `NVNM_NEXT` registry as that Identity when `deal_anchors.registry` is empty.
 4. Syncs the document onto that registry.
@@ -49,7 +49,7 @@ IO orchestrates. THE HUB holds keys and submits the ledger write. Nothing in THE
 | Org wallet | HD `m/44'/60'/0'/0/0`. THE HUB stores the derived key pair. IO stores the encrypted org mnemonic. |
 | Identity wallet | Later leaf on the same mnemonic. Keys remain on THE HUB. |
 | HubKeys | THE HUB `tokenization` credentials for `POST /auth/service-login`. IO Hub Service writes them to IO Vault at organisation scope. |
-| Registry | `NVNM_NEXT` container (`addRegistry`, then `addRecord`). UI label is NVNM. `HubLedgerTypeEnum.NVNM` is NVNM L2 (UI label NVNM L2) and is read-only while `ENABLE_NVNM_NEXT` is not the string `false`. The writable id is `deal_anchors.registry`. A previous L2 id, if the migration moved one, is `deal_anchors.nvnm_l2_registry` and is not read by this chain. |
+| Registry | `NVNM_NEXT` is L1. UI label is NVNM. `HubLedgerTypeEnum.NVNM` is L2. UI label is NVNM L2. While `ENABLE_NVNM_NEXT` is not the string `false`, L1 is writable and L2 is read-only. The writable id is `deal_anchors.registry`. A previous L2 id, if the migration moved one, is `deal_anchors.nvnm_l2_registry` and is not read by this chain. |
 | Chain of Responsibility (CoR) | Ordered ensure-steps for one inbound event (`RunOrganisationProvisioningCommand`, `RunPortfolioProvisioningCommand`, then registry and document). Each step GET-or-create, then `setNext`. |
 
 Code retains THE HUB resource names (`EnsureHubOrg`, `EnsureHubIdentity`, `EnsureHubWallet`).
@@ -180,7 +180,7 @@ ENABLE_NVNM_NEXT: "{{ .Values.enable_nvnm_next }}"
 | --- | --- | --- |
 | `NVNM_NEXT_NETWORK_TYPE` | `blockchain_nvnm_next_network_type` | `networkType.NVNM_NEXT`. THE HUB profile `config.networkId`. Vault HubKeys path segment. Code default `testnet` |
 | `NVNM_NEXT_NETWORK_URL` | `blockchain_nvnm_next_network_url` | `networkUrl.NVNM_NEXT`. THE HUB profile `config.url`, identity `eth_estimateGas`, parent top-up. Code default `https://rpc.nvnm.testnet.nvnmchain.io` |
-| `ENABLE_NVNM_NEXT` | `enable_nvnm_next` | Unset or any value other than `false` (case-insensitive): `NVNM_NEXT` is writable and `NVNM` (NVNM L2) is read-only. The string `false`: `NVNM_NEXT` writes are rejected in `LedgerIOProvider.write` |
+| `ENABLE_NVNM_NEXT` | `enable_nvnm_next` | Unset or any value other than `false` (case-insensitive): L1 (`NVNM_NEXT`) is writable and L2 (`NVNM`) is read-only. The string `false`: L1 writes are rejected in `LedgerIOProvider.write` |
 | `NVNM_NETWORK_TYPE` | `blockchain_nvnm_network_type` | `networkType.NVNM`. Used only to load the shared InveniamToken ABI (`getContractABI(NVNM)`). Not the provisioning RPC |
 | `HUB_ADMIN_EMAIL` / `HUB_ADMIN_PASSWORD` | Not in the gotmpl. Local compose reads the shell. Cluster must supply them or the org chain stops on missing env | `POST {HUB_URL}/auth/login` for onboard |
 | `HUB_ON_COMPLETE_WEBHOOK_URL` | Not in the gotmpl. If unset, code uses `http://host.docker.internal:{PORT}/{URL_PREFIX}/transactions/on-complete` (`PORT` default `8887`, prefix default `hub`). Local compose sets `http://host.docker.internal:8893/hub/transactions/on-complete` | THE HUB POSTs here. Cluster needs an `https://` hostname. Not a Kubernetes service DNS name |
@@ -271,7 +271,7 @@ First step: required env (`ORGANISATION_PROVISIONING_ENV_KEYS`): `hub.url`, `hub
 
 `EnsureHubWebhookStep` GET webhooks for the org. If the configured URL is absent, POST `{ name, url, isSignatureEnabled: true, organizationId }` to `hub/transactions/on-complete`. URL: `HUB_ON_COMPLETE_WEBHOOK_URL`, resolved to IPv4 before POST when it is `host.docker.internal`. THE HUB accepts `http://IPv4:port/...` or `https://domain/...`.
 
-`InsertHubKeysInVaultStep` skips if organisation-scope `NVNM_NEXT` keys already exist. Else `SetIntegrationKeysCommand` with `ledgerType: NVNM_NEXT`. Vault path is `{HUB_MS_VAULT_KV}/data/Credentials/{ioOrganisationId}/NVNM_NEXT/{NVNM_NEXT_NETWORK_TYPE}`. A 404 on that path is a missing secret, then the write. Portfolio keys stay on THE HUB. The gas quote still loads the InveniamToken ABI with `getContractABI(NVNM)` because the two ledgers share that ABI; the JSON-RPC URL is `networkUrl.NVNM_NEXT`.
+`InsertHubKeysInVaultStep` skips if organisation-scope `NVNM_NEXT` keys already exist. Else `SetIntegrationKeysCommand` with `ledgerType: NVNM_NEXT`. Vault path is `{HUB_MS_VAULT_KV}/data/Credentials/{ioOrganisationId}/NVNM_NEXT/{NVNM_NEXT_NETWORK_TYPE}`. A 404 on that path is a missing secret, then the write. Portfolio keys stay on THE HUB. The gas quote still loads the InveniamToken ABI with `getContractABI(NVNM)`. L1 and L2 share that ABI, and the vault entry is stored under L2 (`NVNM`). The JSON-RPC URL is L1, `networkUrl.NVNM_NEXT`.
 
 `CompleteOrganisationProvisioningStep` marks the context done and **does not** start portfolio, registry, or sync.
 

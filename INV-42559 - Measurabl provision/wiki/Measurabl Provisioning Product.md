@@ -458,7 +458,7 @@ deactivate IO
 
 THE HUB `write()` sends `value = 0`. Two different top-ups, on two different payloads.
 
-**Organisation wallet** — during onboard (`OrganisationToHubProvision`). After the wallet exists, send native token on `NVNM_NEXT` to the organisation address (THE HUB UI, or `GET {HUB_URL}/organizations/{hubOrganisationId}/wallets/ledger-type/NVNM_NEXT`). `hubOrganisationId` is on `io_hub_organisation_map`. Onboard is not complete until that wallet holds funding. Amount must cover later Identity top-ups (the parent pays the Identity). There is no environment variable for this send.
+**Organisation wallet** — during onboard (`OrganisationToHubProvision`). After the wallet exists, send native token on `NVNM_NEXT` (L1) to the organisation address (THE HUB UI, or `GET {HUB_URL}/organizations/{hubOrganisationId}/wallets/ledger-type/NVNM_NEXT`). `hubOrganisationId` is on `io_hub_organisation_map`. Onboard is not complete until that wallet holds funding. Amount must cover later Identity top-ups (the parent pays the Identity). There is no environment variable for this send.
 
 **Identity wallet** — on `ClientDLTTransaction`. `EnsureRegistryFundsStep` / `EnsureDocumentFundsStep` run before the write. IO Hub Service quotes from the Identity address, then the organisation wallet (`m/44'/60'/0'/0/0`) sends only `required − leftover` on `NVNM_NEXT_NETWORK_URL`. Register and Sync use `ledgerType` `NVNM_NEXT`. If leftover already covers the buffer, there is no send. Do not send native token to Identity wallets by hand.
 

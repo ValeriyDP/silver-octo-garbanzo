@@ -9,7 +9,7 @@ tags:
 
 # Event Payloads
 
-**Summary**: Inbound events: `OrganisationToHubProvision` (org relation only) and `ClientDLTTransaction` (portfolio / registry / sync). Register and Sync set `ledgerType` to `NVNM_NEXT`. Payloads as TypeScript types.
+**Summary**: Inbound events: `OrganisationToHubProvision` (org relation only) and `ClientDLTTransaction` (portfolio / registry / sync). Register and Sync set `ledgerType` to `NVNM_NEXT` (L1). `NVNM` is L2. Payloads as TypeScript types.
 
 **Sources**: [Measurabl DLT Transaction](Measurabl%20DLT%20Transaction.md); [IO UI File Synced Gaps](IO%20UI%20File%20Synced%20Gaps.md).
 

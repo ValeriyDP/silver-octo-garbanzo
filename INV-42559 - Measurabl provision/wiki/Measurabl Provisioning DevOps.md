@@ -124,7 +124,7 @@ ENABLE_NVNM_NEXT: "{{ .Values.enable_nvnm_next }}"
 | --- | --- | --- |
 | `NVNM_NEXT_NETWORK_TYPE` | `blockchain_nvnm_next_network_type` | Profile `config.networkId` and the HubKeys path segment. Code default `testnet` |
 | `NVNM_NEXT_NETWORK_URL` | `blockchain_nvnm_next_network_url` | Profile URL, `eth_estimateGas`, parent top-up. Non-live default `https://rpc.nvnm.testnet.nvnmchain.io`. Some live overlays set `https://rpc.nvnm.mainnet.nvnmchain.io` |
-| `ENABLE_NVNM_NEXT` | `enable_nvnm_next` | Not `false`: `NVNM_NEXT` writable, `NVNM` (NVNM L2) read-only. `false`: `LedgerIOProvider.write` rejects `NVNM_NEXT`. This chain always writes `NVNM_NEXT` |
+| `ENABLE_NVNM_NEXT` | `enable_nvnm_next` | `NVNM_NEXT` is L1. `NVNM` is L2. Not `false`: L1 writable, L2 read-only. `false`: `LedgerIOProvider.write` rejects L1. This chain always writes L1 |
 | `HUB_ADMIN_EMAIL` / `HUB_ADMIN_PASSWORD` | Not in the gotmpl. Required, no code default | `POST {HUB_URL}/auth/login` |
 | `HUB_ON_COMPLETE_WEBHOOK_URL` | Not in the gotmpl. Unset becomes `http://host.docker.internal:{PORT}/{URL_PREFIX}/transactions/on-complete` | THE HUB POSTs here. Cluster needs `https://` hostname |
 | `HUB_MS_VAULT_TSE_PATH` | Not in the gotmpl. Code default `inv-hub-tse` | Must equal the transit mount this pod uses |
