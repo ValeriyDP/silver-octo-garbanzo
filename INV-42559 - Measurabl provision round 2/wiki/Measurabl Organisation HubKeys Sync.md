@@ -103,5 +103,6 @@ No further customer action sits between Sync and the Synced badge. A missing tax
 
 ## Related pages
 
+- [Deal Ledger Automation](Deal%20Ledger%20Automation.md)
 - [Wiki Index](index.md)
 - [Open Questions](Open%20Questions.md)

@@ -17,6 +17,7 @@ Decisions live in [decisions/INDEX](../decisions/INDEX.md). Cross-link; do not c
 ## Pages
 
 - [Measurabl Organisation HubKeys Sync](Measurabl%20Organisation%20HubKeys%20Sync.md) — Current organisation HubKeys path. Manual customer actions and the symbol then document sequence.
+- [Deal Ledger Automation](Deal%20Ledger%20Automation.md) — Automatic deal symbol registration. One deals-service switch, two endings, NVNM L1 inside that job.
 - [Open Questions](Open%20Questions.md) — Questions that are not decisions yet.
 
 ## Related
