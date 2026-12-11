@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "INV-42559 - Measurabl provision round 2/wiki/Measurabl Organisation HubKeys Sync.md",
+                "file": "INV-42559 - Measurabl provision round 2/wiki/Deal Ledger Automation.md",
                 "mode": "preview",
                 "source": false,
                 "backlinks": true,
@@ -28,7 +28,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Measurabl Organisation HubKeys Sync"
+              "title": "Deal Ledger Automation"
             }
           }
         ]
@@ -202,9 +202,9 @@
   },
   "active": "89b9fb69a68bdea3",
   "lastOpenFiles": [
+    "INV-42559 - Measurabl provision round 2/wiki/Measurabl Organisation HubKeys Sync.md",
     "INV-42559 - Measurabl provision round 2/wiki/Deal Ledger Automation.md",
     "INV-42559 - Measurabl provision round 2/wiki/Open Questions.md",
-    "INV-42559 - Measurabl provision round 2/wiki/Measurabl Organisation HubKeys Sync.md",
     "Untitled.md",
     "INV-42559 - Measurabl provision round 2/README.md",
     "INV-43987 - Bulk Anchoring/wiki/Open Questions.md",
