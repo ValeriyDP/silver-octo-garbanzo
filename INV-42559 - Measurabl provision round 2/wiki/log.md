@@ -17,3 +17,4 @@ Append-only. Newest at the bottom.
 - 2026-12-10 — [Measurabl Organisation HubKeys Sync](Measurabl%20Organisation%20HubKeys%20Sync.md): start and response arrows in the sequence are dashed.
 - 2026-12-10 — [Measurabl Organisation HubKeys Sync](Measurabl%20Organisation%20HubKeys%20Sync.md): manual-actions table with who acts and where.
 - 2026-12-10 — Wrote [Deal Ledger Automation](Deal%20Ledger%20Automation.md). Automatic symbol registration, the bootstrap switch, register-as-deploy ledgers, and NVNM L1 inside that job. Registered on [Wiki Index](index.md).
+- 2026-12-11 — [Deal Ledger Automation](Deal%20Ledger%20Automation.md): NVNM L1 registry starts on deal creation and is left out of the shared job. Production `enable_nvnm_next: 'false'` is recorded and was not changed.

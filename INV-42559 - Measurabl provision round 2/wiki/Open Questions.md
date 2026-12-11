@@ -13,13 +13,13 @@ tags:
 
 **Sources**: —
 
-**Last updated**: 2026-12-10
+**Last updated**: 2026-12-11
 
 ---
 
 | # | Question | Notes | Status |
 | - | -------- | ----- | ------ |
-| 1 | Skip provider `nvnm` (NVNM L2) together with `nvnm-next` when NVNM leaves the global bootstrap job? | Direction on [Deal Ledger Automation](Deal%20Ledger%20Automation.md): skip `nvnm-next`. L2 is still in the job. Not implemented. | open |
+| 1 | Skip provider `nvnm` (NVNM L2) together with `nvnm-next` in the shared bootstrap job? | `nvnm-next` is now started on deal creation and skipped by the shared job. L2 stays in the shared job. See [Deal Ledger Automation](Deal%20Ledger%20Automation.md). | open |
 
 When a row becomes a decision, add the ADR and link it here. Leave the question in place with status `decided` and a link, so the wiki still explains *what we asked*.
 

@@ -1,6 +1,6 @@
 ---
 name: Deal Ledger Automation
-date: 2026-12-10T13:59:00.000Z
+date: 2026-12-11T12:40:00.000Z
 tags:
   - inv-42559-measurabl-provision-round-2
   - inv-42559
@@ -10,11 +10,11 @@ tags:
 
 # Deal Ledger Automation
 
-**Summary**: How the deals service registers a deal symbol on Hub ledgers without the Register symbol click. One environment switch starts that job for every connected Hub ledger. NVNM L1 is inside that same job.
+**Summary**: How the deals service registers a deal symbol on Hub ledgers without the Register symbol click. NVNM L1 is registered when the deal is created. The shared job skips that ledger. Production still rejects the NVNM L1 write until Helm is changed.
 
-**Sources**: `apps/deals-service/src/core/integration-settings/application/services/tokenization-bootstrap.service.ts`; `apps/deals-service/src/config/environment.ts`; `helm/configs/deals.yaml`; `docker-compose.yml`; `apps/deals-service/src/core/deals/domain/models/deal.model.ts`; `apps/deals-service/src/core/deals/domain/commands/update-deal.command.ts`; `apps/deals-service/src/core/integration-settings/application/sagas/deal-integration-events.sagas.ts`; `apps/deals-service/src/core/integration-settings/domain/commands/deal-activated-bootstrap.command.ts`; `apps/deals-service/src/core/integration-settings/domain/events/deal-activated.event.handler.ts`; `apps/deals-service/src/core/integration-settings/domain/commands/symbol-registration-succeeded.command.ts`; `apps/deals-service/src/core/integration-settings/domain/commands/hub-set-integration-keys-complete-bootstrap.command.ts`; `apps/deals-service/src/core/integration-settings/application/controllers/organisation-integration-settings.controller.ts`; `apps/deals-service/src/core/integration-settings/domain/services/token-metadata-derivation.service.ts`; `shared-modules/Events/DLT/interfaces.ts`; `shared-modules/Events/Deals/Deals/deal-activated.event.ts`; `shared-modules/Events/EventsConstants.ts`; `apps/data-room-service/src/data-room/taxonomy/application/sagas/taxonomy.saga.ts`.
+**Sources**: `apps/deals-service/src/core/integration-settings/application/services/tokenization-bootstrap.service.ts`; `apps/deals-service/src/core/integration-settings/domain/commands/deal-created-nvnm-registry.command.ts`; `apps/deals-service/src/core/integration-settings/application/sagas/deal-integration-events.sagas.ts`; `apps/deals-service/src/config/environment.ts`; `apps/hub-service/src/config/environment.ts`; `apps/hub-service/src/transactions/application/providers/ledger-io.provider.ts`; `helm_env_configs/apps/inveniam/configs/defaults.yaml`; `helm_env_configs/apps/inveniam/configs/environments/prod.yaml`; `helm_env_configs/apps/inveniam/values/deals.yaml.gotmpl`; `helm_env_configs/apps/inveniam/values/hub.yaml.gotmpl`; `shared-modules/Events/DLT/tokenization-bootstrap.interfaces.ts`.
 
-**Last updated**: 2026-12-10
+**Last updated**: 2026-12-11
 
 ---
 
@@ -26,7 +26,7 @@ The deals service can register a symbol for a deal on the organisation's Hub led
 
 With the switch off, saving HubKeys, setting a deal to Active, and `POST /integration-settings/organisations/tokenization-bootstrap` all return without registering a symbol. The POST still responds `202` with an empty `enqueued` list and a `runId`.
 
-With the switch on, the same job starts for every Hub ledger already connected to the organisation. It is not limited to three ledgers.
+With the switch on, the same job starts for every connected Hub ledger except NVNM L1. NVNM L1 has its own start, below.
 
 ## What must already be true
 
@@ -42,9 +42,10 @@ The bootstrap does not read a wallet balance. For an NVNM L1 write to finish, th
 
 | Way | What happens |
 | --- | --- |
-| A deal becomes Active | `DealActivatedEvent` registers that one deal on every connected Hub ledger. |
-| HubKeys are saved while the switch is on | Active deals created on or after 1 October 2025 are registered on that ledger. Older Active deals stay as they are. |
-| `POST /integration-settings/organisations/tokenization-bootstrap` | Every current Active deal is registered. No October 2025 cutoff. Body `{ "providerType": "nvnm-next" }` limits the run to NVNM L1. Permission `DealEditAppstore`. |
+| A deal is created | `DealCreatedEvent` runs `DealCreatedNvnmRegistryCommand`. That registers provider `nvnm-next` only. Metachain connect on the same event is unchanged. |
+| A deal becomes Active | `DealActivatedEvent` registers that one deal on every connected Hub ledger except `nvnm-next`. |
+| HubKeys are saved while the switch is on | Active deals created on or after 1 October 2025 are registered on that ledger. Older Active deals stay as they are. Saving NVNM L1 keys still prepares the organisation ledger and does not fan symbols out to existing deals. |
+| `POST /integration-settings/organisations/tokenization-bootstrap` | Every current Active deal is registered on the connected Hub ledgers except `nvnm-next`. No October 2025 cutoff. Permission `DealEditAppstore`. |
 
 `GET /integration-settings/organisations/tokenization-bootstrap/{runId}` shows each job. `GET /integration-settings/organisations/connection-issues` lists failures.
 
@@ -90,11 +91,23 @@ This job stops when the deal is connected to the ledger. It does not create a fi
 
 The data room creates a taxonomy inside `requestChecksumVerification`. The only automatic caller is Metachain: `TaxonomySaga.autoSyncTaxonomyPayloads` handles `FDRAutoSyncInitEvent` and always passes `LedgerTypes.Metachain`. An NVNM taxonomy is created by the Sync click, `POST /dataroom/taxonomy/create-request/{fileId}`.
 
-## NVNM inside the global job
+## NVNM L1 registry
 
-NVNM L1 registry creation uses this same switch. There is no NVNM-only setting. `nvnm-next` is named only in `REGISTER_AS_DEPLOY_PROVIDERS`, which tells the global job to stop after the symbol.
+Creating a deal emits `DealCreatedEvent`. The saga `subscribeForDealCreatedNvnmRegistry` runs `DealCreatedNvnmRegistryCommand`, which calls `bootstrapSingleDeal` with `providerType: nvnm-next` and `includeNvnmNext: true`. `resolveConnectedOrgLedgers` drops `nvnm-next` on every other call, so the Active-deal job, the HubKeys fan-out, and the manual POST do not register it again.
 
-That mixes NVNM registry creation with token creation for the other ledgers. The stated direction is to skip provider `nvnm-next` in `resolveConnectedOrgLedgers` and in the HubKeys-upload handler, and to leave the switch in place for the other ledgers. That skip is not in the code. Whether provider `nvnm` (L2) is skipped with it is open.
+`nvnm-next` stays in `REGISTER_AS_DEPLOY_PROVIDERS`. The job stops after the symbol. The deal is still stored as Coming Soon. This path does not change the deal status.
+
+The organisation still needs an Active Hub integration setting for `nvnm-next`, deal connections for that ledger not paused, and native L1 token on the organisation wallet. `ENABLE_TOKENIZATION_BOOTSTRAP` must be true. NVNM L2 (`nvnm`) stays in the shared job.
+
+## Production Helm for NVNM L1 writes
+
+This value was not changed.
+
+`helm_env_configs/apps/inveniam/configs/defaults.yaml` sets `enable_nvnm_next: true`. `helm_env_configs/apps/inveniam/configs/environments/prod.yaml` overrides it to `'false'`. `helm_env_configs/apps/inveniam/values/hub.yaml.gotmpl` renders that as `ENABLE_NVNM_NEXT` on IO Hub Service.
+
+While `ENABLE_NVNM_NEXT` is false, `LedgerIOProvider.write` rejects `NVNM_NEXT`. The deals service can still enqueue the registry. The write stops in IO Hub Service. Production registry creation for NVNM L1 needs `enable_nvnm_next` set to `true` in `apps/inveniam/configs/environments/prod.yaml`.
+
+`ENABLE_TOKENIZATION_BOOTSTRAP` is already `true` on production. `feature_tokenization_bootstrap` in `defaults.yaml` is `true`, and the prod environment file does not override it. `deals.yaml.gotmpl` renders that flag. No production change is required for the switch.
 
 ## Related pages
 
