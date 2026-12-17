@@ -122,6 +122,30 @@ when wallet balance > 0, otherwise tooltip "Wallet balance should be positive".
   "Off (registry paused)"; upload a file before the deal's registry is ready -> it syncs to NVNM_NEXT after
   `DealLedgerRegistryReadyEvent`; with 0 balance the resume items are disabled with the tooltip.
 
+## Implementation notes
+Where the code differs from the design above:
+
+- Registry-ready source: for `nvnm-next`, registry creation completes through symbol registration, not token deploy.
+  `HubSymbolRegisteringSucceededEvent` carries the registry id as `symbol`, decoded from the transaction receipt.
+  deals emits `DealLedgerRegistryReadyEvent` from `SymbolRegistrationSucceededCommandHandler`
+  (`domain/commands/symbol-registration-succeeded.command.ts`) after it persists success, or when it finds the registry already Active on reload.
+  `HubDeployTokenSucceededCommandHandler` is unchanged.
+- Trigger: there is no second `@Saga()`. The existing `autoSyncTaxonomyPayloads` in `taxonomy.saga.ts` maps `FDRAutoSyncInitEvent`
+  to `RequestFileAutoSyncCommand { fileId, userId, organisationId }`. Its handler runs the Metachain `RequestDataRoomFileTaxonomyDLTCommand` first,
+  then the `NVNM_NEXT` command when the deal is enabled, one after the other on the same `File` aggregate.
+  A Metachain failure is logged as a warning and does not block `NVNM_NEXT`. An `NVNM_NEXT` failure is logged and does not fail the command.
+- data-room layout: `src/data-room/hub-auto-sync/` holds the read model entities (`organisation_ledger_auto_sync`, `deal_ledger_registry`),
+  repositories, `HubAutoSyncService`, `RequestFileAutoSyncCommand`, `SyncDealFilesToHubLedgerCommand` and both event handlers.
+  Migration: `src/data-room/migrations/1794900000000-add-hub-auto-sync-tables.ts`.
+- Pending files for a deal: `LINKED`, not deleted, with a checksum, and no `data_room_file_taxonomies` row with the same checksum
+  for `ledger_provider = NvnmNext`. Ordered by `created_at`. A failed file does not stop the next one.
+- Row model: `autoFileSyncPaused` and `walletBalanceValue` are carried as-is. On/Off is derived in the helpers
+  (`isRegistryCreationPaused`, `isAutoFileSyncOn`), not stored as `registryCreationEnabled` / `autoFileSyncEnabled`.
+  An unknown wallet balance counts as not positive, so the Resume items are disabled.
+- The existing "Resume deal connections" menu item keeps its label and now has the same wallet-balance disabled state and tooltip.
+- New endpoint errors: `file-sync/pause|resume` for any ledger other than `NVNM_NEXT` returns 400
+  "Automatic file sync is available only for NVNM_NEXT".
+
 ---
 
 ## Related pages
