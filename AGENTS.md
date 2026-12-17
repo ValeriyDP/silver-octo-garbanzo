@@ -1,6 +1,6 @@
 # Vault documentation rules
 
-Read this file before writing or editing any page under `docs-vault/`. Cursor rules in `.cursor/rules/` repeat the same constraints.
+Read this file before writing or editing any page under `docs-vault/`. Claude Code rules in the workspace's `.claude/rules/inveniam-vault/` repeat the same constraints.
 
 Project-local `AGENTS.md` / `CLAUDE.md` (wiki vs ADR, qmd collection, application paths) still apply inside that investigation folder. These vault rules govern **how** pages are written.
 
