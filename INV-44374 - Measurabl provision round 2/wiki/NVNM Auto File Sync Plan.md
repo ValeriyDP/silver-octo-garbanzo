@@ -1,0 +1,112 @@
+---
+name: NVNM Auto File Sync Plan
+date: 2026-12-17T00:00:00.000Z
+tags:
+  - inv-44374-measurabl-provision-round-2
+  - inv-44374
+  - wiki
+  - plan
+---
+
+# NVNM auto file sync + hub key row status (v2 UI)
+
+## Context
+Deals already get an NVNM registry automatically (`DealCreatedEvent` -> `DealCreatedNvnmRegistryCommand`), gated by the per-ledger
+"Pause/Resume deal connections" flag (`config.autoDealConnectionsPaused`). Files are still anchored to NVNM only by the manual Sync button.
+Goal: files sync to NVNM automatically (like Metachain), with an org-level on/off switch per ledger (default ON, NVNM only),
+and the v2 ledgers page shows "Registry creation On/Off" and "Auto file sync On/Off" per hub key row; both toggles enabled only
+when wallet balance > 0, otherwise tooltip "Wallet balance should be positive".
+
+## What exists (findings)
+- Metachain auto trigger: `File` aggregate emits `FDRAutoSyncInitEvent` (file.model.ts:2188, 1157, 1167; main path
+  `FDRFileResourceAddedEvent` -> `RaiseFDRFileAutoIngestionAndSyncCommand`). `TaxonomySaga.autoSyncTaxonomyPayloads`
+  (data-room `taxonomy/application/sagas/taxonomy.saga.ts:89-106`) maps it to `RequestDataRoomFileTaxonomyDLTCommand`
+  with `ledgerType: Metachain, autoSync: true`. No flag, no ledger/settings check.
+- Manual NVNM Sync uses the same command with `ledgerType: NvnmNext, isHubConnected: true, symbol: <registry>` ->
+  `Taxonomy.requestLedgerSync` -> `HubDocumentSyncingRequestedEvent` -> hub `SyncDocumentCommand` -> `NvnmNextLedgerProvider`.
+  `symbol` is the NVNM registryId and is required. Results flow back via `TaxonomySaga.handleDLTResponse`.
+- For NVNM the registry symbol is `deal config.symbol || dealId` (tokenization-bootstrap.service.ts:1413-1421).
+- data-room has no deals-service client and receives no integration-settings events. Hub receives no file events.
+- Pause/resume: deals `organisation-integration-settings.controller.ts:141/157`, `TokenizationBootstrapService.pause/resumeAutoDealConnections`
+  (L752/782), flag written to all org rows of the provider (L2179), event `TokenizationBootstrapLedgerStatusUpdatedEvent`
+  (deals + websocket only).
+- v2 UI: row actions menu `ledger-settings-page.component.html:434-503`, handlers `component.ts:376-422`,
+  visibility `helpers/ledger-settings-actions.helpers.ts:50-76`, row model `models/ledger-settings-row.model.ts`,
+  badge pattern `html:279-297` + `helpers/ledger-settings-table.helpers.ts:134-181`, DTO
+  `packages/shared/dto/.../integration-settings/index.ts:73-93`, endpoints under
+  `packages/shared/inveniam-api/.../organisations/ledgers/(ledgerType)/pause|resume`. walletBalance is stored on the row as a
+  formatted string (`formatWalletBalance` :58). i18n: both xlf files, `i18nMissingTranslation: error`.
+
+## Recommended design
+
+### 1. deals-service (setting + event)
+- New jsonb key `config.autoFileSyncPaused` (absent = ON), written like `setAutoDealConnectionsPaused` (L2179) to all org rows of the provider.
+- Routes next to pause/resume: `POST integration-settings/organisations/ledgers/:ledgerType/file-sync/pause|resume`
+  (permission `HubKeysEdit`), NVNM providers only (400 otherwise). New commands `Pause/ResumeAutoFileSyncCommand`
+  in `domain/commands`, registered in `domain/commands/index.ts`, via the command factory.
+- `toResponseDto` adds `autoFileSyncPaused: boolean`; response DTO updated.
+- New event `OrganisationLedgerAutoFileSyncUpdatedEvent { organisationId, ledgerType, providerType, autoFileSyncPaused }`
+  in `shared-modules/Events/DLT/`, exported in `DLT/index.ts`, routed in `EventsConstants.ts` (`EventToMSMap` +
+  `MSToEventsMap`) to `dataroom`, `hub`, `websocket_main`. Rebuild `shared-modules/Events`.
+
+### 2. data-room-service (the trigger, next to Metachain)
+- Small read model table `organisation_ledger_auto_sync (organisation_id, ledger_type, paused, updated_at)` + migration,
+  filled by an `@EventsHandler` for the new event (handler registration is required for the event to be consumed).
+- New `@Saga()` in `taxonomy.saga.ts` beside `autoSyncTaxonomyPayloads`: `FDRAutoSyncInitEvent` -> new
+  `RequestHubAutoSyncCommand`. Handler: resolve the org's NVNM ledgers that are not paused, resolve dealId + registry symbol,
+  dispatch `RequestDataRoomFileTaxonomyDLTCommand({ ledgerType: NvnmNext, isHubConnected: true, symbol, autoSync: true })`
+  **after** the Metachain command (same `File` aggregate; avoid `COULD_NOT_SERIALIZE`).
+- "Default ON": a deal is auto-synced when it has a row in `deal_ledger_registry` and the org has no `paused = true`
+  row for that ledger. No row in `organisation_ledger_auto_sync` means ON.
+- Registry symbol (decided: event read model): for nvnm-next "register" = token deploy (`REGISTER_AS_DEPLOY_PROVIDERS`,
+  tokenization-bootstrap.service.ts:76). After `HubDeployTokenSucceededCommandHandler`
+  (deals `domain/commands/hub-deploy-token-succeeded.command.ts:35`) saves success for an NVNM provider, deals emits new
+  `DealLedgerRegistryReadyEvent { organisationId, dealId, ledgerType, providerType, symbol }` (symbol from saved deal config),
+  routed to `dataroom`. data-room stores it in `deal_ledger_registry (deal_id, ledger_type, symbol)`.
+  `RequestHubAutoSyncCommand` skips files whose deal has no registry row yet (logged, no error).
+- Backfill for existing deals/orgs: out of scope for v1; files uploaded before the read model exists stay manual-sync.
+
+### 3. hub-service
+- `@EventsHandler` for the new event (log + optional cache) so it is consumed; actual sync stays the existing
+  `SyncDocumentCommand` path. No new hub logic needed for anchoring.
+
+### 4. inveniam-v2 UI
+- DTO: `autoFileSyncPaused?: boolean`; endpoints `.../ledgers/(ledgerType)/file-sync/pause|resume`; API service
+  `pauseAutoFileSync / resumeAutoFileSync` (copy `pauseDealConnections` :235-253).
+- Row model: `registryCreationEnabled` (= !autoDealConnectionsPaused), `autoFileSyncEnabled`, numeric `walletBalanceValue`;
+  fill in both server and pending mappings (`component.ts:219-251`, `:260-284`).
+- Two badge columns after `status`: "Registry creation" On/Off, "Auto file sync" On/Off (NVNM rows only, `-` otherwise),
+  helpers `getRegistryCreationBadge`, `getAutoFileSyncBadge`.
+- Menu items Pause/Resume auto file sync (confirm modal like `onPauseDealConnections`), visibility in
+  `getLedgerActionVisibility`. When `walletBalanceValue <= 0`: registry and file-sync "Start/Resume" items disabled with
+  `[invTooltip]` "Wallet balance should be positive" (new combo: disabled `inv-menu-item` + tooltip; verify it renders).
+- Strings via `$localize` with `@@hub-integration-settings.ledger-settings.*` IDs; add units to `messages.xlf` and
+  `messages.ar-AE.xlf` (run `extract-i18n`).
+- Specs: page spec (actions menu, mapping), helper specs (visibility, badges), API service spec.
+
+### 5. NVNM pause/resume fixes (approved in scope)
+- `startBootstrap` resolves ledgers with `includeNvnmNext` when the request is for nvnm-next
+  (tokenization-bootstrap.service.ts:206); resume must not leave the flag cleared when catch-up fails to start.
+- `emitLedgerStatusUpdatedForProvider` (L1931) falls back to the data-validation row when no tokenization row exists.
+
+## Decisions
+- Registry id: event read model in data-room. Balance gate: UI only. NVNM pause/resume bugs: fixed in this work.
+
+## Out of scope
+- Helm/base compose `INV_HUB_SERVICE_HOST` for deals (from previous investigation).
+- Backfilling registry read model for existing deals.
+- Commits: never include `.gitignore` / `docker-compose.override.yml`.
+
+## Verification
+- Unit: deals command/controller specs, data-room saga + command handler specs (paused / not paused / non-NVNM org /
+  no registry), v2 helper + page + API specs (`nx test hub-integration-settings`, `nx test inveniam-api`).
+- Local E2E: rebuild `shared-modules/Events`, restart `inv-deals-ms`, `inv-data-room-ms`, `inv-hub-ms`; on
+  `localhost:9880/settings/blockchain/ledgers` see both badges for NVNM_NEXT; upload a file to an Active NVNM deal ->
+  `docker logs inv-hub-ms` shows `SyncDocumentCommand` for NVNM_NEXT, taxonomy shows NVNM sync; pause file sync -> new upload
+  only syncs Metachain; with 0 balance the resume items are disabled with the tooltip.
+
+---
+
+## Related pages
+- [Deal Ledger Automation](Deal%20Ledger%20Automation.md)
+- [Open Questions](Open%20Questions.md)

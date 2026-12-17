@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "INV-44374 - Measurabl provision round 2/wiki/Measurabl Organisation HubKeys Sync.md",
+                "file": "INV-44374 - Measurabl provision round 2/wiki/NVNM Auto File Sync Plan.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -28,7 +28,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "Measurabl Organisation HubKeys Sync"
+              "title": "NVNM Auto File Sync Plan"
             }
           }
         ]
@@ -90,7 +90,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 380.7265625
+    "width": 380.7265625,
+    "collapsed": true
   },
   "right": {
     "id": "4e44e29efebaa9e9",
@@ -201,12 +202,13 @@
   },
   "active": "89b9fb69a68bdea3",
   "lastOpenFiles": [
+    "INV-44374 - Measurabl provision round 2/wiki/Measurabl Organisation HubKeys Sync.md",
+    "INV-44374 - Measurabl provision round 2/wiki/NVNM Auto File Sync Plan.md",
     "INV-44374 - Measurabl provision round 2/wiki/V2 API Deal Setup Workflow.md",
     "INV-44374 - Measurabl provision round 2/wiki/Deal Ledger Automation.md",
     "INV-44374 - Measurabl provision round 2/decisions/ADR-0002 Register NVNM L1 On Deal Creation.md",
     "INV-44374 - Measurabl provision round 2/decisions/ADR-0001 Disable Round 1 Hub Provisioning Events.md",
     "INV-44374 - Measurabl provision round 2/raw/Proposed workflow.md",
-    "INV-44374 - Measurabl provision round 2/wiki/Measurabl Organisation HubKeys Sync.md",
     "INV-44374 - Measurabl provision round 2/wiki/Open Questions.md",
     "Untitled.md",
     "INV-44374 - Measurabl provision round 2/README.md",
@@ -231,7 +233,6 @@
     "INV-43353 - NestJS Upgrade/decisions/ADR-0001-Update NestJS.md",
     "INV-43987 - Bulk Anchoring/wiki/Legacy Tokenization.md",
     "INV-43987 - Bulk Anchoring/wiki/Code Review Plan.md",
-    "INV-43353 - NestJS Upgrade/raw/nestjs-docs-llms-full.md",
     "hub-service-anchor-projector-sequence.pdf",
     "JIRA Tasks.pdf",
     "INV-43085 - Indicia Auth Investigation.zip",

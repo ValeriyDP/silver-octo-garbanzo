@@ -21,6 +21,7 @@ The first round (`../INV-42559 - Measurabl provision`) is deprecated. Read it fo
 - [Measurabl Organisation HubKeys Sync](Measurabl%20Organisation%20HubKeys%20Sync.md) — Current organisation HubKeys path. Manual customer actions and the symbol then document sequence.
 - [Deal Ledger Automation](Deal%20Ledger%20Automation.md) — Automatic deal symbol registration. NVNM L1 starts when the deal is created. Production Helm still rejects that write.
 - [V2 API Deal Setup Workflow](V2%20API%20Deal%20Setup%20Workflow.md) — Guide: seven V2 API calls from API key to uploaded document. Portfolio, deal, storage, folder, upload, verify, gotchas, script.
+- [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md) — Proposed plan, under review: NVNM auto file sync, file sync pause/resume, registry and file sync status on the v2 hub key row. Not implemented.
 - [Open Questions](INV-44374%20-%20Measurabl%20provision%20round%202/wiki/Open%20Questions.md) — Questions that are not decisions yet.
 
 ## Related
