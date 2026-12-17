@@ -127,9 +127,8 @@ Where the code differs from the design above:
 
 - Registry-ready source: for `nvnm-next`, registry creation completes through symbol registration, not token deploy.
   `HubSymbolRegisteringSucceededEvent` carries the registry id as `symbol`, decoded from the transaction receipt.
-  deals emits `DealLedgerRegistryReadyEvent` from `SymbolRegistrationSucceededCommandHandler`
-  (`domain/commands/symbol-registration-succeeded.command.ts`) after it persists success, or when it finds the registry already Active on reload.
-  `HubDeployTokenSucceededCommandHandler` is unchanged.
+  There is no separate registry-ready event: data-room consumes `HubSymbolRegisteringSucceededEvent` directly
+  (`hub-auto-sync/domain/events/hub-symbol-registering-succeeded.handler.ts`). deals is unchanged for this step.
 - Trigger: there is no second `@Saga()`. The existing `autoSyncTaxonomyPayloads` in `taxonomy.saga.ts` maps `FDRAutoSyncInitEvent`
   to `RequestFileAutoSyncCommand { fileId, userId, organisationId }`. Its handler runs the Metachain `RequestDataRoomFileTaxonomyDLTCommand` first,
   then the `NVNM_NEXT` command when the deal is enabled, one after the other on the same `File` aggregate.
@@ -146,7 +145,7 @@ Where the code differs from the design above:
 - New endpoint errors: `file-sync/pause|resume` for any ledger other than `NVNM_NEXT` returns 400
   "Automatic file sync is available only for NVNM_NEXT".
 
-## Change: reuse `HubSymbolRegisteringSucceededEvent` (proposed, awaiting review)
+## Change: reuse `HubSymbolRegisteringSucceededEvent` (implemented)
 data-room listens to the event IO Hub Service already publishes when a registry symbol is registered. There is no separate registry-ready event.
 
 What the existing event provides:
