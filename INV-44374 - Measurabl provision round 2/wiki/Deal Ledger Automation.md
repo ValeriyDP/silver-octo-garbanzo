@@ -12,7 +12,7 @@ tags:
 
 **Summary**: How the deals service registers a deal symbol on Hub ledgers without the Register symbol click. NVNM L1 is registered when the deal is created. The shared job skips that ledger. Live still rejects the NVNM L1 write until Helm is changed.
 
-**Sources**: `helm/configs/deals.yaml` (local chart); `apps/deals-service/src/core/integration-settings/application/services/tokenization-bootstrap.service.ts`; `apps/deals-service/src/core/integration-settings/domain/commands/deal-created-nvnm-registry.command.ts`; `apps/deals-service/src/core/integration-settings/application/sagas/deal-integration-events.sagas.ts`; `apps/deals-service/src/config/environment.ts`; `apps/hub-service/src/config/environment.ts`; `apps/hub-service/src/transactions/application/providers/ledger-io.provider.ts`; `helm_env_configs/apps/inveniam/configs/defaults.yaml`; `helm_env_configs/apps/inveniam/configs/environments/prod.yaml`; `helm_env_configs/apps/inveniam/values/deals.yaml.gotmpl`; `helm_env_configs/apps/inveniam/values/hub.yaml.gotmpl`; `shared-modules/Events/DLT/tokenization-bootstrap.interfaces.ts`.
+**Sources**: `helm/configs/deals.yaml` (local chart); `apps/deals-service/src/core/integration-settings/application/services/tokenization-bootstrap.service.ts`; `apps/deals-service/src/core/integration-settings/domain/commands/deal-created-nvnm-registry.command.ts`; `apps/deals-service/src/core/integration-settings/application/sagas/deal-integration-events.sagas.ts`; `apps/deals-service/src/config/environment.ts`; `apps/hub-service/src/config/environment.ts`; `apps/hub-service/src/transactions/application/providers/ledger-io.provider.ts`; `helm_env_configs/apps/inveniam/configs/defaults.yaml`; `helm_env_configs/apps/inveniam/configs/environments/prod.yaml`; `helm_env_configs/apps/inveniam/values/deals.yaml.gotmpl`; `helm_env_configs/apps/inveniam/values/hub.yaml.gotmpl`; `shared-modules/Events/DLT/tokenization-bootstrap.interfaces.ts`; `apps/deals-service/src/core/integration-settings/application/controllers/organisation-integration-settings.controller.ts`; `iac_deployments/configs/applications/inveniam_public_api.yaml.tpl`.
 
 **Last updated**: 2026-12-17
 
@@ -31,6 +31,17 @@ The deals service can register a symbol for a deal on the organisation's Hub led
 | Local Helm chart | `"false"` | `inveniam.io/helm/configs/deals.yaml`. Applies only when deals runs from that chart. |
 
 The per-ledger brake is **Pause deal connections** on the organisation HubKeys screen. It sets `autoDealConnectionsPaused` on that ledger, and the job skips it.
+
+The brake and its status are deals-service routes, guarded by the organisation token (`apps/deals-service/src/core/integration-settings/application/controllers/organisation-integration-settings.controller.ts`):
+
+| Route | Does |
+| --- | --- |
+| `GET /new-deals/integration-settings/organisations` | One entry per organisation ledger, with `autoDealConnectionsPaused`, `connectionStatus` (`Active`, `Paused` or `Error`), `dealsConnected` and `issueCount`. `Paused` wins over `Error`; `Error` means unresolved connection issues or a failed hub connection (`domain/utils/auto-deal-connection-status.util.ts`). |
+| `POST /new-deals/integration-settings/organisations/ledgers/{ledgerType}/pause` | Sets the brake. Needs `HubKeysEdit`. |
+| `POST /new-deals/integration-settings/organisations/ledgers/{ledgerType}/resume` | Clears the brake and starts a catch-up bootstrap run (`runId`). Needs `HubKeysEdit`. |
+| `GET /new-deals/integration-settings/organisations/connection-issues` | The failures behind `Error`. Needs `HubKeysView`. |
+
+None of these routes is in the V2 API gateway table (`iac_deployments/configs/applications/inveniam_public_api.yaml.tpl`), so a V2 API client cannot read or change the brake. The environment switch is not exposed by any route: a ledger can show `Active` while the job is off.
 
 With the switch off, saving HubKeys, setting a deal to Active, and `POST /integration-settings/organisations/tokenization-bootstrap` all return without registering a symbol. The POST still responds `202` with an empty `enqueued` list and a `runId`.
 

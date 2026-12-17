@@ -13,7 +13,7 @@ tags:
 
 **Summary**: Seven V2 API calls take an organisation from nothing to an uploaded document: authenticate, look up IDs, create a portfolio, a deal, a storage connection and a folder, then upload. The sequence was run on a non-live environment on 2026-11-20 for five Measurabl groups. The upload step was run on a second non-live environment the same day. This is the guide for the next iterations.
 
-**Sources**: `raw/Proposed workflow.md` (V2 API: Portfolio, Deal, Storage, Folder and Upload, 2026-12-02). Not re-verified against the code in `inveniam.io`.
+**Sources**: `raw/Proposed workflow.md` (V2 API: Portfolio, Deal, Storage, Folder and Upload, 2026-12-02). Not re-verified against the code in `inveniam.io`. Public route to service route mapping: `iac_deployments/configs/applications/inveniam_public_api.yaml.tpl` (`routes[].path` → `operations.<method>.target`). Ingress hosts: `helm_env_configs/apps/inveniam/values/*.yaml.gotmpl`.
 
 **Last updated**: 2026-12-17
 
@@ -31,17 +31,44 @@ tags:
 
 Keep the API key, the key token and the JWT out of logs, scripts and tickets. Read them from files or environment variables at run time.
 
+## Public routes and service routes
+
+The V2 API is a route table in front of the ordinary service controllers. A request travels:
+
+```text
+CloudFront (custom domains) → AWS API Gateway (*.app host) → load balancer → nginx ingress → service pod
+```
+
+- The API Gateway adds security, rate limiting and load balancing. It holds no business logic. Each public `/v2/...` path is mapped to one service route (`target`) in `iac_deployments/configs/applications/inveniam_public_api.yaml.tpl`. A path that is not in that file is not reachable through the V2 API.
+- The gateway forwards to the ingress host `private-<env>-api.<public api zone>`. Every service's ingress accepts its own prefix on that host, for example `/new-deals*` for deals-service (`helm_env_configs/apps/inveniam/values/deals.yaml.gotmpl`).
+- The service serves the target route unchanged. Its prefix is the Nest global prefix (`URL_PREFIX`). The prefix values are in `helm_env_configs/apps/inveniam/configs/defaults.yaml`.
+
+| Target prefix | Service |
+| --- | --- |
+| `/iam` | `apps/iam-service` |
+| `/new-deals` | `apps/deals-service` |
+| `/dataroom` | `apps/data-room-service` |
+| `/organisations` | `apps/organisations-service` |
+| `/workflows-v2` | `apps/workflows-service` |
+| `/hub` | `apps/hub-service` (IO Hub Service) |
+| `/aisvc` | `apps/ai-service` |
+| `/dataio` | `apps/dataio-service` |
+
+Local development needs no gateway. Call the service route on the local service with the same JWT. The public path matters only for what an end customer can reach. A public path and its service route can differ in more than the prefix: `POST /v2/deals` is served by `apps/iam-service`, not deals-service.
+
+The public API documentation (`/v2/api/docs`) is a separate source: `apps/iam-service/src/v2-api-docs/`, one file per operation under `paths/`. A new public operation needs the controller, a gateway route and a docs file.
+
 ## Call sequence
 
-| Step | Call | Needs | Gives |
-| --- | --- | --- | --- |
-| 0 | `GET /api-keys/auth/token` | API key, key token | JWT |
-| 1 | Lookups (see Step 1) | JWT | org root id, `calendarId`, `dealTypeId`, `orgProviderId` |
-| 2 | `POST /portfolios` | org root id | portfolio id |
-| 3 | `POST /deals`, then poll `GET /deals/{dealId}` | portfolio id, `calendarId`, `dealTypeId` | deal id |
-| 4 | `POST /dataroom/deals/{dealId}/storage-providers` | deal id, `orgProviderId` | `storageProviderConfigId` |
-| 5 | `POST /dataroom/deals/{dealId}/{storageProviderConfigId}/create-folders` | deal id, `storageProviderConfigId` | folder id |
-| 6 | `POST /deals/{dealId}/folder/{folderId}/upload-file` | deal id, folder id, file | file id |
+| Step | Call (public) | Service route | Needs | Gives |
+| --- | --- | --- | --- | --- |
+| 0 | `GET /api-keys/auth/token` | `GET /iam/api-keys/auth/token` | API key, key token | JWT |
+| 1 | Lookups (the four calls in Step 1) | Listed in Step 1 | JWT | org root id, `calendarId`, `dealTypeId`, `orgProviderId` |
+| 2 | `POST /portfolios` | `POST /iam/resources/create-folder` | org root id | portfolio id |
+| 3 | `POST /deals`, then poll `GET /deals/{dealId}` | `POST /iam/resources/create-deal`, then `GET /new-deals/{dealId}` | portfolio id, `calendarId`, `dealTypeId` | deal id |
+| 4 | `POST /dataroom/deals/{dealId}/storage-providers` | `POST /dataroom/deals/{dealId}/storage-providers` | deal id, `orgProviderId` | `storageProviderConfigId` |
+| 5 | `POST /dataroom/deals/{dealId}/{storageProviderConfigId}/create-folders` | `POST /dataroom/deals/{dealId}/{storageProviderConfigId}/create-folders` | deal id, `storageProviderConfigId` | folder id |
+| 6 | `POST /deals/{dealId}/folder/{folderId}/upload-file` | `POST /dataroom/deals/{dealId}/folder/{folderId}/upload-file` | deal id, folder id, file | file id |
 
 The JWT goes on every call after Step 0, not only on the next one.
 
@@ -104,14 +131,14 @@ Authorization: Bearer <jwt>
 
 Four IDs come from the organisation. Look them up once and reuse them for every deal.
 
-| ID | Call | Where it is in the response |
-| --- | --- | --- |
-| Org root (parent of a top-level portfolio) | `GET /v2/portfolios?limit=50` | The organisation's key in `resourceNames` (it equals the organisation id). An existing portfolio is `items[].resourceId`. |
-| `calendarId` | `GET /v2/organisations/calendars` | `[].id` of the calendar you want, e.g. `calendarTitle: "No Holidays"` |
-| `dealTypeId` | `GET /v2/deals/types` | `items[].id`, e.g. `name: "Real Estate"` |
-| `orgProviderId` (org storage connection) | `GET /v2/deal-room-info/{existingDealId}` | `espConfig.storageProviders[]` where `isOrgConnection` is `true`: its `orgProviderId` |
+| ID | Call (public) | Service route | Where it is in the response |
+| --- | --- | --- | --- |
+| Org root (parent of a top-level portfolio) | `GET /v2/portfolios?limit=50` | `GET /iam/bff/v2/portfolios` | The organisation's key in `resourceNames` (it equals the organisation id). An existing portfolio is `items[].resourceId`. |
+| `calendarId` | `GET /v2/organisations/calendars` | `GET /organisations/calendars` | `[].id` of the calendar you want, e.g. `calendarTitle: "No Holidays"` |
+| `dealTypeId` | `GET /v2/deals/types` | `GET /new-deals/deal-types` | `items[].id`, e.g. `name: "Real Estate"` |
+| `orgProviderId` (org storage connection) | `GET /v2/deal-room-info/{existingDealId}` | `GET /dataroom/by-deal/{dealId}` | `espConfig.storageProviders[]` where `isOrgConnection` is `true`: its `orgProviderId` |
 
-No V2 call lists the organisation's storage connections. `/dataroom/org-provider/get-all-connections` answers `403` through the V2 gateway. Read `orgProviderId` off any deal already connected to that storage, or ask an org admin.
+No V2 call lists the organisation's storage connections. The gateway has no route for `/dataroom/org-provider/get-all-connections`, and the call answers `403` through it. Read `orgProviderId` off any deal already connected to that storage, or ask an org admin. Locally the service route can be called directly.
 
 ## Step 2 — Create the portfolio
 
@@ -238,14 +265,15 @@ curl -sS -X POST "$BASE/deals/$DEAL/folder/$FOLDER/upload-file" \
 
 Read each resource back before trusting a run. The recorded run checked the first four rows this way.
 
-| Check | Call | Expect |
-| --- | --- | --- |
-| Portfolio exists under its parent | `GET /v2/portfolios?limit=50` | The portfolio's id in `items[]` and its name in `resourceNames` |
-| Deal is in the portfolio | `GET /v2/deals/{dealId}` | `200`, `parentId` = the portfolio id |
-| Storage is connected | `GET /v2/deal-room-info/{dealId}` | One entry in `espConfig.storageProviders[]` with your `orgProviderId`, `pointer` = `groups/<dealId>/`, `connectionStatus` = `CONNECTED` |
-| Folder exists | `GET /v2/dataroom/deals/{dealId}/folders` | An item named `Documents` |
-| File is stored | `GET /v2/dataroom/deals/{dealId}/documents` | The uploaded file. Or look it up by content: `GET /v2/files/by-checksum?checksum=<sha256>` |
-| DGML picked it up (with `docsetId`) | `GET /v2/datalab/dgml/files/{fileId}` | The docset listed, with `extractedAt` set once extraction completes |
+| Check | Call (public) | Service route | Expect |
+| --- | --- | --- | --- |
+| Portfolio exists under its parent | `GET /v2/portfolios?limit=50` | `GET /iam/bff/v2/portfolios` | The portfolio's id in `items[]` and its name in `resourceNames` |
+| Deal is in the portfolio | `GET /v2/deals/{dealId}` | `GET /new-deals/{dealId}` | `200`, `parentId` = the portfolio id |
+| Storage is connected | `GET /v2/deal-room-info/{dealId}` | `GET /dataroom/by-deal/{dealId}` | One entry in `espConfig.storageProviders[]` with your `orgProviderId`, `pointer` = `groups/<dealId>/`, `connectionStatus` = `CONNECTED` |
+| Folder exists | `GET /v2/dataroom/deals/{dealId}/folders` | `GET /dataroom/deals/{dealId}/folders` | An item named `Documents` |
+| File is stored | `GET /v2/dataroom/deals/{dealId}/documents` | `GET /dataroom/deals/{dealId}/documents` | The uploaded file |
+| File is stored (by content) | `GET /v2/files/by-checksum?checksum=<sha256>` | `GET /dataroom/files/by-checksum` | The uploaded file |
+| DGML picked it up (with `docsetId`) | `GET /v2/datalab/dgml/files/{fileId}` | `GET /aisvc/dgml/files/{file_id}` | The docset listed, with `extractedAt` set once extraction completes |
 
 ## Gotchas and known issues
 
@@ -267,6 +295,8 @@ From the non-live runs on 2026-11-20.
 This workflow stops at upload. It does not touch THE HUB.
 
 Unverified against the code: the deal create in Step 3 should emit `DealCreatedEvent`. With the round 2 deals-service change, that event registers the deal's NVNM L1 symbol, with no token deploy. The organisation needs active NVNM L1 HubKeys, and NVNM L1 writes must be enabled on IO Hub Service (`ENABLE_NVNM_NEXT`), which is off on live. The document sync onto NVNM is still the manual Sync click on the file: `POST /dataroom/taxonomy/create-request/{fileId}`, which creates the taxonomy and emits `HubDocumentSyncingRequestedEvent`.
+
+Neither ledger control is in the V2 API. The gateway has no route for the Sync call, and none for the per-ledger automation status (`GET /new-deals/integration-settings/organisations`, which returns `autoDealConnectionsPaused` and `connectionStatus` for each organisation ledger). A V2 API client cannot start the NVNM sync or read whether automatic deal connections are paused. The closest public read is `GET /v2/hub/integration-keys` (`GET /hub/integration-keys`), which lists the organisation's HubKeys, not the automation state.
 
 ## Example script
 
