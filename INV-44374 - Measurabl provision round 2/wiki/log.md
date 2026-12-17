@@ -36,3 +36,4 @@ Append-only. Newest at the bottom.
 - 2026-12-17 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): reuse of `HubSymbolRegisteringSucceededEvent` approved and implemented; the separate registry-ready event is removed. Uncommitted.
 - 2026-12-17 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): organisation switches move onto `TokenizationBootstrapLedgerStatusUpdatedEvent` (optional `autoFileSyncPaused`); the separate automation event is dropped. Approved; implementing.
 - 2026-12-17 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): switches on `TokenizationBootstrapLedgerStatusUpdatedEvent` implemented; `OrganisationLedgerAutomationUpdatedEvent` and the IO Hub Service handler removed. Uncommitted.
+- 2026-12-17 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): added fix for the NVNM_NEXT row missing from the file DLT status popover (`NvnmNext` vs `nvnm-next`). Approved; implementing.

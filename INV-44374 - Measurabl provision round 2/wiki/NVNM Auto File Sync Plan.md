@@ -214,6 +214,27 @@ Steps:
 
 The status event is also sent when bootstrap counts change. data-room overwrites the same row each time, so repeated delivery is harmless.
 
+
+## Fix: NVNM_NEXT row in the DLT status popover (approved)
+The file DLT status popover lists a taxonomy only when its ledger name matches an available ledger of the deal.
+The taxonomy is stored as `NvnmNext` (lowercased `nvnmnext`); the available ledger is `nvnm-next`. Without an equivalence
+entry the NVNM_NEXT row is filtered out and only Metachain is shown, although the sync succeeded.
+
+Change (inveniam-v2, `packages/browser/features/dataroom/src/lib/models/dlt-management.model.ts`):
+
+```ts
+export const EQUIVALENT_LEDGER_NAMES: Record<string, string[]> = {
+  metachain: ['metachain', 'metachainv2'],
+  metachainv2: ['metachain', 'metachainv2'],
+  hederahashgraph: ['hederahashgraph', 'hedera-hashgraph'],
+  'hedera-hashgraph': ['hederahashgraph', 'hedera-hashgraph'],
+  nvnmnext: ['nvnmnext', 'nvnm-next'],
+  'nvnm-next': ['nvnmnext', 'nvnm-next'],
+};
+```
+
+Spec: `models/dlt-management.model.spec.ts` checks that `nvnmnext` and `nvnm-next` are equivalent and that NVNM L2 (`nvnm`) stays separate. The popover component has no spec of its own.
+
 ---
 
 ## Related pages
