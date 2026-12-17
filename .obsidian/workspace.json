@@ -199,8 +199,10 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "907b25ff5b02c848",
+  "active": "89b9fb69a68bdea3",
   "lastOpenFiles": [
+    "Technical Stuff/Public API Gateway on Floci.md",
+    "Technical Stuff",
     "INV-44374 - Measurabl provision round 2/wiki/NVNM Pause Period Catch-up Plan.md",
     "INV-44374 - Measurabl provision round 2/wiki/Measurabl Organisation HubKeys Sync.md",
     "INV-44374 - Measurabl provision round 2/wiki/NVNM Auto File Sync Plan.md",
@@ -231,12 +233,10 @@
     "INV-43987 - Bulk Anchoring/decisions/ADR-0001 Hub Postgres Bucket.md",
     "INV-43987 - Bulk Anchoring/wiki/PR Description.md",
     "INV-43353 - NestJS Upgrade/decisions/ADR-0001-Update NestJS.md",
-    "INV-43987 - Bulk Anchoring/wiki/Legacy Tokenization.md",
     "hub-service-anchor-projector-sequence.pdf",
     "JIRA Tasks.pdf",
     "INV-43085 - Indicia Auth Investigation.zip",
     "INV-42554 - NVNM-Cite",
-    "INV-42043 - NVNM-Cite/wiki",
     "Untitled.canvas",
     "Untitled 1.canvas",
     "measurabl-inveniam-integration/reference-docs/MSR-IO integration — high-level architecture (Aug 17).png"
