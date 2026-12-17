@@ -19,7 +19,7 @@ data-room registry-ready step.
 Deals created and files uploaded while registry creation or auto file sync was paused are not handled automatically.
 On resume, the user is asked whether to process them.
 
-### Registries
+## Registries
 - Resume of deal connections takes a body `{ catchUp: boolean }`. UI asks
   "N deals were created while paused. Create registries for them?"
 - This changes today's resume, which always catches up (`completeHeldJobsForLedger` + `startBootstrap`). With
@@ -29,14 +29,14 @@ On resume, the user is asked whether to process them.
   deals created during the pause that have no registry, whatever their status.
 - Count of deals for the prompt comes from deals-service (deals of the org without an `nvnm-next` registry).
 
-### Files
+## Files
 - Resume of file sync takes `{ catchUp: boolean }`. UI asks "N files were uploaded while paused. Sync them?" The count comes
   from data-room: files in the org's deals that have no `NVNM_NEXT` taxonomy.
 - Order: when registries are caught up too, files go only through the registry-ready step of the auto file sync plan (registry first,
   then files). Otherwise data-room dispatches them directly.
 - Cost: every file is a paid write. The prompt shows the file count next to the wallet balance.
 
-### Dependency: bulk anchoring FIFO
+## Dependency: bulk anchoring FIFO
 - A large file catch-up is a burst of writes from one org wallet. Branch `INV-43987-bulk-anchoring` (PR 9917) re-publishes
   every `HubDocumentSyncingRequestedEvent` to an internal SQS FIFO queue grouped by `organisationId`
   (`PublishHubDocumentSyncingRequestedInternalHandler`, deduplication by `taxonomyId`; `TransactionsSagas.syncDocument`
