@@ -13,7 +13,7 @@ tags:
 
 **Summary**: Seven V2 API calls take an organisation from nothing to an uploaded document: authenticate, look up IDs, create a portfolio, a deal, a storage connection and a folder, then upload. The sequence was run on a non-live environment on 2026-11-20 for five Measurabl groups. The upload step was run on a second non-live environment the same day. This is the guide for the next iterations.
 
-**Sources**: `raw/Proposed workflow.md` (V2 API: Portfolio, Deal, Storage, Folder and Upload, 2026-12-02). Not re-verified against the code in `inveniam.io`. Public route to service route mapping: `iac_deployments/configs/applications/inveniam_public_api.yaml.tpl` (`routes[].path` → `operations.<method>.target`). Ingress hosts: `helm_env_configs/apps/inveniam/values/*.yaml.gotmpl`.
+**Sources**: `raw/Proposed workflow.md` (V2 API: Portfolio, Deal, Storage, Folder and Upload, 2026-12-02). Not re-verified against the code in `inveniam.io`. Public route to service route mapping: `iac_deployments/configs/applications/inveniam_public_api.yaml.tpl` (`routes[].path` → `operations.<method>.target`). Ingress hosts: `helm_env_configs/apps/inveniam/values/*.yaml.gotmpl`. Deal create event chain: `apps/iam-service/src/core/resources/domain/commands/create-deal-resource.command.ts`, `apps/deals-service/src/core/deals/application/sagas/deals.sagas.ts`, `apps/deals-service/src/core/deals/domain/models/deal.model.ts`.
 
 **Last updated**: 2026-12-17
 
@@ -294,7 +294,7 @@ From the non-live runs on 2026-11-20.
 
 This workflow stops at upload. It does not touch THE HUB.
 
-Unverified against the code: the deal create in Step 3 should emit `DealCreatedEvent`. With the round 2 deals-service change, that event registers the deal's NVNM L1 symbol, with no token deploy. The organisation needs active NVNM L1 HubKeys, and NVNM L1 writes must be enabled on IO Hub Service (`ENABLE_NVNM_NEXT`), which is off on live. The document sync onto NVNM is still the manual Sync click on the file: `POST /dataroom/taxonomy/create-request/{fileId}`, which creates the taxonomy and emits `HubDocumentSyncingRequestedEvent`.
+The deal create in Step 3 leads to `DealCreatedEvent` (verified from the code, not yet from a run). `apps/iam-service` stores the deal resource and emits `DealResourceCreatedEvent`. Deals-service turns it into `CreateFromHierarchyDealCommand`, which stores the deal and emits `DealCreatedEvent`. With the round 2 deals-service change, that event registers the deal's NVNM L1 symbol. NVNM needs no token deploy. The organisation needs active NVNM L1 HubKeys, and NVNM L1 writes must be enabled on IO Hub Service (`ENABLE_NVNM_NEXT`), which is off on live. The document sync onto NVNM is still the manual Sync click on the file: `POST /dataroom/taxonomy/create-request/{fileId}`, which creates the taxonomy and emits `HubDocumentSyncingRequestedEvent`.
 
 Neither ledger control is in the V2 API. The gateway has no route for the Sync call, and none for the per-ledger automation status (`GET /new-deals/integration-settings/organisations`, which returns `autoDealConnectionsPaused` and `connectionStatus` for each organisation ledger). A V2 API client cannot start the NVNM sync or read whether automatic deal connections are paused. The closest public read is `GET /v2/hub/integration-keys` (`GET /hub/integration-keys`), which lists the organisation's HubKeys, not the automation state.
 
