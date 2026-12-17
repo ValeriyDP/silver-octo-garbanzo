@@ -181,7 +181,7 @@ Behaviour difference: data-room no longer waits for deals to persist the registr
 the registry and syncs files. Repeated delivery is safe: the registry row is an upsert, and files that already have an `NvnmNext`
 taxonomy are skipped.
 
-## Change: reuse `TokenizationBootstrapLedgerStatusUpdatedEvent` for the switches (approved)
+## Change: reuse `TokenizationBootstrapLedgerStatusUpdatedEvent` for the switches (implemented)
 The organisation switches travel on the existing ledger status event. There is no separate automation event.
 
 ```ts
