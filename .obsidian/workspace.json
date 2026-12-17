@@ -199,8 +199,9 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "89b9fb69a68bdea3",
+  "active": "907b25ff5b02c848",
   "lastOpenFiles": [
+    "INV-44374 - Measurabl provision round 2/wiki/NVNM Pause Period Catch-up Plan.md",
     "INV-44374 - Measurabl provision round 2/wiki/Measurabl Organisation HubKeys Sync.md",
     "INV-44374 - Measurabl provision round 2/wiki/NVNM Auto File Sync Plan.md",
     "INV-44374 - Measurabl provision round 2/wiki/V2 API Deal Setup Workflow.md",
@@ -231,7 +232,6 @@
     "INV-43987 - Bulk Anchoring/wiki/PR Description.md",
     "INV-43353 - NestJS Upgrade/decisions/ADR-0001-Update NestJS.md",
     "INV-43987 - Bulk Anchoring/wiki/Legacy Tokenization.md",
-    "INV-43987 - Bulk Anchoring/wiki/Code Review Plan.md",
     "hub-service-anchor-projector-sequence.pdf",
     "JIRA Tasks.pdf",
     "INV-43085 - Indicia Auth Investigation.zip",
