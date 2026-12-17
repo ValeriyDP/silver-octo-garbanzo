@@ -146,6 +146,42 @@ Where the code differs from the design above:
 - New endpoint errors: `file-sync/pause|resume` for any ledger other than `NVNM_NEXT` returns 400
   "Automatic file sync is available only for NVNM_NEXT".
 
+## Change: reuse `HubSymbolRegisteringSucceededEvent` (proposed, awaiting review)
+data-room listens to the event IO Hub Service already publishes when a registry symbol is registered. There is no separate registry-ready event.
+
+What the existing event provides:
+- Published only when the transaction status is `DLTOperationStatuses.Succeed` (`apps/hub-service/src/transactions/domain/models/transactions.model.ts`).
+- Payload:
+
+```ts
+export interface HubSymbolRegisteringSucceededEventPayload extends BaseDealInterface {
+  // BaseDealInterface: dealId, userId, userEmail, organisationId, ledgerType: HubLedgerTypeEnum, transactionType
+  transactionId: string;
+  hubJobId?: string;
+  txStartTime?: Date;
+  status: DLTOperationStatuses;
+  canBeCancelled?: boolean;
+  symbol?: string; // registry id for NVNM_NEXT
+  taxonomyId?: string;
+}
+```
+
+- Routed today to `deals`, `hub`, `metachain`, `websocket_main`.
+
+Steps:
+1. Events: add `dataroom` to `EventToMSMap.HubSymbolRegisteringSucceededEvent` and `HubSymbolRegisteringSucceededEvent` to `MSToEventsMap.dataroom`.
+   Delete `DealLedgerRegistryReadyEvent`, `DealLedgerRegistryReadyPayload`, their exports and map entries.
+2. deals: remove `notifyDealLedgerRegistryReady` from `TokenizationBootstrapModel` and `TokenizationBootstrapService`, and `notifyRegistryReady`
+   from `SymbolRegistrationSucceededCommandHandler`, with their tests. The handler goes back to its committed behaviour.
+3. data-room: replace the registry-ready handler with an `@EventsHandler(HubSymbolRegisteringSucceededEvent)`. It acts only when
+   `ledgerType === NVNM_NEXT`, `dealId` is present and `symbol` is non-empty after trim; any other event is ignored.
+   Then the same as before: upsert `deal_ledger_registry`, then `SyncDealFilesToHubLedgerCommand`.
+4. Tests: data-room handler spec rewritten for the new event; deals specs for the removed calls deleted.
+
+Behaviour difference: data-room no longer waits for deals to persist the registry. If deals fails to save it, data-room still records
+the registry and syncs files. Repeated delivery is safe: the registry row is an upsert, and files that already have an `NvnmNext`
+taxonomy are skipped.
+
 ---
 
 ## Related pages
