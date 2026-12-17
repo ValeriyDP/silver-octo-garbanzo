@@ -26,7 +26,8 @@ Knowledge (how it works, how-tos) lives in [wiki/index](INV-42559%20-%20Measurab
 
 | ADR | Title | Area | Status | Date |
 | --- | ----- | ---- | ------ | ---- |
-| — | *(none yet)* | | | |
+| [ADR-0001](ADR-0001%20Disable%20Round%201%20Hub%20Provisioning%20Events.md) | Disable Round 1 Hub Provisioning Events | hub-service, shared-modules | Accepted | 2026-12-10 |
+| [ADR-0002](ADR-0002%20Register%20NVNM%20L1%20On%20Deal%20Creation.md) | Register NVNM L1 On Deal Creation | deals-service, helm | Accepted | 2026-12-11 |
 
 ## Related
 

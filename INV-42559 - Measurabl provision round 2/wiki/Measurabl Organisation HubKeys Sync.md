@@ -15,17 +15,17 @@ tags:
 
 **Sources**: `apps/hub-service/src/integration-keys/`; `apps/deals-service/src/core/integration-settings/application/services/event-factory-providers/Hub/hub-events-factory.ts`; `apps/hub-service/src/transactions/domain/sagas/transactions.sagas.ts`; `apps/hub-service/src/transactions/transactions.controller.ts`; `apps/hub-service/src/transactions/domain/models/transactions.model.ts`; `apps/data-room-service/src/data-room/data-room.controller.ts`; `apps/data-room-service/src/data-room/taxonomy/application/sagas/taxonomy.saga.ts`; `apps/data-room-service/src/data-room/taxonomy/domain/services/taxonomy-functional.service.ts`; `shared-modules/Events/Hub/interfaces.ts` (`LedgerUiNames`).
 
-**Last updated**: 2026-12-10
+**Last updated**: 2026-12-17
 
 ---
 
 The ledger is L1. The code value is `NVNM_NEXT`. The UI label is NVNM (source: `LedgerUiNames`). HubKeys are organisation scope. IO Hub Service reads them from IO Vault and signs as the organisation wallet.
 
-`OrganisationToHubProvision` and `ClientDLTTransaction` are not part of this path.
+`OrganisationToHubProvision` and `ClientDLTTransaction` are not part of this path. IO Hub Service does not consume them in this iteration ([ADR-0001 Disable Round 1 Hub Provisioning Events](../decisions/ADR-0001%20Disable%20Round%201%20Hub%20Provisioning%20Events.md)).
 
 ## Manual actions
 
-These actions are manual. Everything after the click is the current implementation.
+These actions are manual. Everything after the click is the current implementation. Symbol registration on deal creation ([Deal Ledger Automation](Deal%20Ledger%20Automation.md)) and the V2 API ([V2 API Deal Setup Workflow](V2%20API%20Deal%20Setup%20Workflow.md)) are replacing the deal, symbol, storage and upload rows. Sync stays manual.
 
 | Step | Who acts | Where |
 | --- | --- | --- |
@@ -103,6 +103,8 @@ No further customer action sits between Sync and the Synced badge. A missing tax
 
 ## Related pages
 
+- [ADR-0001 Disable Round 1 Hub Provisioning Events](../decisions/ADR-0001%20Disable%20Round%201%20Hub%20Provisioning%20Events.md)
 - [Deal Ledger Automation](Deal%20Ledger%20Automation.md)
+- [V2 API Deal Setup Workflow](V2%20API%20Deal%20Setup%20Workflow.md)
 - [Wiki Index](index.md)
 - [Open Questions](Open%20Questions.md)

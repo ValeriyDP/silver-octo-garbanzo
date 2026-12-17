@@ -13,3 +13,4 @@ tags:
 Append-only. Newest at the bottom.
 
 - 2026-12-10 — Created ADR investigation (`decisions/`) for INV-42559 - Measurabl provision round 2 (INV-42559). Register is empty.
+- 2026-12-17 — Recorded [ADR-0001 Disable Round 1 Hub Provisioning Events](ADR-0001%20Disable%20Round%201%20Hub%20Provisioning%20Events.md) (decided 2026-12-10) and [ADR-0002 Register NVNM L1 On Deal Creation](ADR-0002%20Register%20NVNM%20L1%20On%20Deal%20Creation.md) (decided 2026-12-11). Both Accepted. Code is uncommitted in `inveniam.io`.

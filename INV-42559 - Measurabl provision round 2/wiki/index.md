@@ -12,12 +12,15 @@ tags:
 
 Knowledge base for **INV-42559 - Measurabl provision round 2 (INV-42559)**. How-tos, diagrams, current state, open questions.
 
-Decisions live in [decisions/INDEX](../decisions/INDEX.md). Cross-link; do not copy ADRs here.
+Decisions live in [decisions/INDEX](../decisions/INDEX.md). Cross-link; do not copy ADRs here. Accepted: [ADR-0001](../decisions/ADR-0001%20Disable%20Round%201%20Hub%20Provisioning%20Events.md), [ADR-0002](../decisions/ADR-0002%20Register%20NVNM%20L1%20On%20Deal%20Creation.md).
+
+The first round (`../INV-42559 - Measurabl provision`) is deprecated. Read it for context only.
 
 ## Pages
 
 - [Measurabl Organisation HubKeys Sync](Measurabl%20Organisation%20HubKeys%20Sync.md) — Current organisation HubKeys path. Manual customer actions and the symbol then document sequence.
 - [Deal Ledger Automation](Deal%20Ledger%20Automation.md) — Automatic deal symbol registration. NVNM L1 starts when the deal is created. Production Helm still rejects that write.
+- [V2 API Deal Setup Workflow](V2%20API%20Deal%20Setup%20Workflow.md) — Guide: seven V2 API calls from API key to uploaded document. Portfolio, deal, storage, folder, upload, verify, gotchas, script.
 - [Open Questions](Open%20Questions.md) — Questions that are not decisions yet.
 
 ## Related

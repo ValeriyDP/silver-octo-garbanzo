@@ -26,6 +26,10 @@ Agent instructions: [AGENTS](_resources/templates/investigation-project/AGENTS.m
 
 If this is unset, the agent must ask for the repo path(s) before investigating.
 
+## Round 1
+
+`../INV-42559 - Measurabl provision` is deprecated in favour of this folder. Read it for context only. Its events are disabled in code: [ADR-0001](decisions/ADR-0001%20Disable%20Round%201%20Hub%20Provisioning%20Events.md).
+
 ## Start here
 
 1. Drop sources into `raw/` (never edit them after).

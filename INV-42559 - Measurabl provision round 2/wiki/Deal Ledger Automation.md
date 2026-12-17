@@ -10,11 +10,11 @@ tags:
 
 # Deal Ledger Automation
 
-**Summary**: How the deals service registers a deal symbol on Hub ledgers without the Register symbol click. NVNM L1 is registered when the deal is created. The shared job skips that ledger. Production still rejects the NVNM L1 write until Helm is changed.
+**Summary**: How the deals service registers a deal symbol on Hub ledgers without the Register symbol click. NVNM L1 is registered when the deal is created. The shared job skips that ledger. Live still rejects the NVNM L1 write until Helm is changed.
 
-**Sources**: `apps/deals-service/src/core/integration-settings/application/services/tokenization-bootstrap.service.ts`; `apps/deals-service/src/core/integration-settings/domain/commands/deal-created-nvnm-registry.command.ts`; `apps/deals-service/src/core/integration-settings/application/sagas/deal-integration-events.sagas.ts`; `apps/deals-service/src/config/environment.ts`; `apps/hub-service/src/config/environment.ts`; `apps/hub-service/src/transactions/application/providers/ledger-io.provider.ts`; `helm_env_configs/apps/inveniam/configs/defaults.yaml`; `helm_env_configs/apps/inveniam/configs/environments/prod.yaml`; `helm_env_configs/apps/inveniam/values/deals.yaml.gotmpl`; `helm_env_configs/apps/inveniam/values/hub.yaml.gotmpl`; `shared-modules/Events/DLT/tokenization-bootstrap.interfaces.ts`.
+**Sources**: `helm/configs/deals.yaml` (local chart); `apps/deals-service/src/core/integration-settings/application/services/tokenization-bootstrap.service.ts`; `apps/deals-service/src/core/integration-settings/domain/commands/deal-created-nvnm-registry.command.ts`; `apps/deals-service/src/core/integration-settings/application/sagas/deal-integration-events.sagas.ts`; `apps/deals-service/src/config/environment.ts`; `apps/hub-service/src/config/environment.ts`; `apps/hub-service/src/transactions/application/providers/ledger-io.provider.ts`; `helm_env_configs/apps/inveniam/configs/defaults.yaml`; `helm_env_configs/apps/inveniam/configs/environments/prod.yaml`; `helm_env_configs/apps/inveniam/values/deals.yaml.gotmpl`; `helm_env_configs/apps/inveniam/values/hub.yaml.gotmpl`; `shared-modules/Events/DLT/tokenization-bootstrap.interfaces.ts`.
 
-**Last updated**: 2026-12-11
+**Last updated**: 2026-12-17
 
 ---
 
@@ -22,7 +22,15 @@ The deals service can register a symbol for a deal on the organisation's Hub led
 
 ## The switch
 
-`ENABLE_TOKENIZATION_BOOTSTRAP=true` on the deals service is the only switch. `environment.ts` reads it as `enableTokenizationBootstrap`. Helm sets it to `"false"` in `helm/configs/deals.yaml`. Local compose sets it to `true`.
+`ENABLE_TOKENIZATION_BOOTSTRAP=true` on the deals service is the only switch. `environment.ts` reads it as `enableTokenizationBootstrap`.
+
+| Where | Value | Source |
+| --- | --- | --- |
+| Live and non-live (deployed) | `true` | `feature_tokenization_bootstrap: true` in `helm_env_configs/apps/inveniam/configs/defaults.yaml`, rendered by `values/deals.yaml.gotmpl`. No environment file overrides it. |
+| Local compose | `true` | `docker-compose.yml` |
+| Local Helm chart | `"false"` | `inveniam.io/helm/configs/deals.yaml`. Applies only when deals runs from that chart. |
+
+The per-ledger brake is **Pause deal connections** on the organisation HubKeys screen. It sets `autoDealConnectionsPaused` on that ledger, and the job skips it.
 
 With the switch off, saving HubKeys, setting a deal to Active, and `POST /integration-settings/organisations/tokenization-bootstrap` all return without registering a symbol. The POST still responds `202` with an empty `enqueued` list and a `runId`.
 
@@ -38,7 +46,7 @@ With the switch on, the same job starts for every connected Hub ledger except NV
 
 The bootstrap does not read a wallet balance. For an NVNM L1 write to finish, the organisation wallet still has to hold native L1 token. An empty wallet fails on THE HUB after the job has started. The webhook `POST /hub/transactions/on-complete` has to reach IO Hub Service so the deal setting can become Active.
 
-## Three ways a symbol starts
+## Four ways a symbol starts
 
 | Way | What happens |
 | --- | --- |
@@ -99,18 +107,24 @@ Creating a deal emits `DealCreatedEvent`. The saga `subscribeForDealCreatedNvnmR
 
 The organisation still needs an Active Hub integration setting for `nvnm-next`, deal connections for that ledger not paused, and native L1 token on the organisation wallet. `ENABLE_TOKENIZATION_BOOTSTRAP` must be true. NVNM L2 (`nvnm`) stays in the shared job.
 
-## Production Helm for NVNM L1 writes
+## Live Helm for NVNM L1 writes
 
 This value was not changed.
 
 `helm_env_configs/apps/inveniam/configs/defaults.yaml` sets `enable_nvnm_next: true`. `helm_env_configs/apps/inveniam/configs/environments/prod.yaml` overrides it to `'false'`. `helm_env_configs/apps/inveniam/values/hub.yaml.gotmpl` renders that as `ENABLE_NVNM_NEXT` on IO Hub Service.
 
-While `ENABLE_NVNM_NEXT` is false, `LedgerIOProvider.write` rejects `NVNM_NEXT`. The deals service can still enqueue the registry. The write stops in IO Hub Service. Production registry creation for NVNM L1 needs `enable_nvnm_next` set to `true` in `apps/inveniam/configs/environments/prod.yaml`.
+While `ENABLE_NVNM_NEXT` is false, `LedgerIOProvider.write` rejects `NVNM_NEXT`. The deals service can still enqueue the registry. The write stops in IO Hub Service. Live registry creation for NVNM L1 needs `enable_nvnm_next` set to `true` in `apps/inveniam/configs/environments/prod.yaml`. That change is prepared here only; a person applies it.
 
-`ENABLE_TOKENIZATION_BOOTSTRAP` is already `true` on production. `feature_tokenization_bootstrap` in `defaults.yaml` is `true`, and the prod environment file does not override it. `deals.yaml.gotmpl` renders that flag. No production change is required for the switch.
+`ENABLE_TOKENIZATION_BOOTSTRAP` is already `true` on live. No live change is required for the switch.
+
+## Code state
+
+The deal-created registry (`DealCreatedNvnmRegistryCommand`, `subscribeForDealCreatedNvnmRegistry`, `includeNvnmNext` on `bootstrapSingleDeal`, trigger `TokenizationBootstrapTriggerEnum.dealCreated`) is in the `inveniam.io` working tree, not committed and not merged.
 
 ## Related pages
 
+- [ADR-0002 Register NVNM L1 On Deal Creation](../decisions/ADR-0002%20Register%20NVNM%20L1%20On%20Deal%20Creation.md)
+- [V2 API Deal Setup Workflow](V2%20API%20Deal%20Setup%20Workflow.md)
 - [Measurabl Organisation HubKeys Sync](Measurabl%20Organisation%20HubKeys%20Sync.md)
 - [Open Questions](Open%20Questions.md)
 - [Wiki Index](index.md)

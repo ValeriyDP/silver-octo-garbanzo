@@ -18,3 +18,7 @@ Append-only. Newest at the bottom.
 - 2026-12-10 — [Measurabl Organisation HubKeys Sync](Measurabl%20Organisation%20HubKeys%20Sync.md): manual-actions table with who acts and where.
 - 2026-12-10 — Wrote [Deal Ledger Automation](Deal%20Ledger%20Automation.md). Automatic symbol registration, the bootstrap switch, register-as-deploy ledgers, and NVNM L1 inside that job. Registered on [Wiki Index](index.md).
 - 2026-12-11 — [Deal Ledger Automation](Deal%20Ledger%20Automation.md): NVNM L1 registry starts on deal creation and is left out of the shared job. Production `enable_nvnm_next: 'false'` is recorded and was not changed.
+- 2026-12-17 — Wrote [V2 API Deal Setup Workflow](V2%20API%20Deal%20Setup%20Workflow.md) from `raw/Proposed workflow.md`. Environments named live / non-live; INV-43697 (PR #9842) kept out of the body. Registered on [Wiki Index](index.md).
+- 2026-12-17 — [Deal Ledger Automation](Deal%20Ledger%20Automation.md): `"false"` is the local Helm chart only; deployed environments are `true`. Pause deal connections. Code state. "Four ways". Production → live.
+- 2026-12-17 — [Measurabl Organisation HubKeys Sync](Measurabl%20Organisation%20HubKeys%20Sync.md): links to ADR-0001, automation and the V2 guide.
+- 2026-12-17 — [Open Questions](Open%20Questions.md): added #2–#6.
