@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "INV-44374 - Measurabl provision round 2/wiki/V2 API Deal Setup Workflow.md",
+                "file": "INV-44374 - Measurabl provision round 2/wiki/Measurabl Organisation HubKeys Sync.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -28,7 +28,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "V2 API Deal Setup Workflow"
+              "title": "Measurabl Organisation HubKeys Sync"
             }
           }
         ]
@@ -201,11 +201,11 @@
   },
   "active": "89b9fb69a68bdea3",
   "lastOpenFiles": [
+    "INV-44374 - Measurabl provision round 2/wiki/V2 API Deal Setup Workflow.md",
     "INV-44374 - Measurabl provision round 2/wiki/Deal Ledger Automation.md",
     "INV-44374 - Measurabl provision round 2/decisions/ADR-0002 Register NVNM L1 On Deal Creation.md",
     "INV-44374 - Measurabl provision round 2/decisions/ADR-0001 Disable Round 1 Hub Provisioning Events.md",
     "INV-44374 - Measurabl provision round 2/raw/Proposed workflow.md",
-    "INV-44374 - Measurabl provision round 2/wiki/V2 API Deal Setup Workflow.md",
     "INV-44374 - Measurabl provision round 2/wiki/Measurabl Organisation HubKeys Sync.md",
     "INV-44374 - Measurabl provision round 2/wiki/Open Questions.md",
     "Untitled.md",
