@@ -91,16 +91,20 @@ fi
 
 {
   echo "---- $(date -u +%Y-%m-%dT%H:%M:%SZ) $NAME ----"
-  if ! qmd collection list | grep -Fq "$NAME ("; then
+  # Capture first: grep -q on a live pipe closes it early, qmd dies with EPIPE,
+  # and pipefail turns that into "collection missing".
+  collections="$(qmd collection list)"
+  if ! grep -Fq "(qmd://${NAME}/)" <<<"$collections"; then
     qmd collection add "$INDEX_PATH" --name "$NAME" --mask "$MASK"
-    if [[ -n "$CONTEXT" ]] && ! qmd context list | grep -Fq "$NAME"; then
+  fi
+  if [[ -n "$CONTEXT" ]]; then
+    contexts="$(qmd context list)"
+    if ! grep -Fxq "$NAME" <<<"$contexts"; then
       qmd context add "qmd://${NAME}" "$CONTEXT"
     fi
-  elif [[ -n "$CONTEXT" ]] && ! qmd context list | grep -Fq "$NAME"; then
-    qmd context add "qmd://${NAME}" "$CONTEXT"
   fi
   qmd update
-  qmd embed
+  qmd embed -c "$NAME"
 } >>"$LOG" 2>&1
 
 if [[ -f "$PENDING" ]]; then
