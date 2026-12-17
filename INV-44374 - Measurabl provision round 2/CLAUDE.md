@@ -2,12 +2,12 @@
 name: CLAUDE.md
 date: 2026-12-10T11:57:21.406Z
 tags:
-  - inv-42559-measurabl-provision-round-2
-  - inv-42559
+  - inv-44374-measurabl-provision-round-2
+  - inv-44374
   - guide
 ---
 
-# CLAUDE.md — INV-42559 - Measurabl provision round 2 (INV-42559)
+# CLAUDE.md — INV-44374 - Measurabl provision round 2 (INV-44374)
 
 Agent guide for this investigation folder. Isolated to this project. Do not index or rewrite other vault projects from here.
 
@@ -68,28 +68,28 @@ Folders stay separate; links connect them.
 name: Page Title
 date: YYYY-MM-DDTHH:mm:ss.SSSZ
 tags:
-  - inv-42559-measurabl-provision-round-2
-  - inv-42559
+  - inv-44374-measurabl-provision-round-2
+  - inv-44374
   - <topic>
   - wiki   # or: adr
 ---
 ```
 
 - `tags`: lowercase, hyphenated, no `#`. Reuse before inventing.
-- Feature tag: `inv-42559-measurabl-provision-round-2`. Ticket tag if any: listed in frontmatter.
+- Feature tag: `inv-44374-measurabl-provision-round-2`. Ticket tag if any: listed in frontmatter.
 - Doc type tags: `wiki`, `adr`, `architecture`, `diagram`, `guide`, `index`, `log`, `how-to`.
 
 ## qmd
 
 There are no reindex hooks. The agent keeps this collection current.
 
-Collection name: `inv-42559-measurabl-provision-round-2`. Prefer MCP `mcp__qmd__query` / `get` / `status` when connected; otherwise the CLI.
+Collection name: `inv-44374-measurabl-provision-round-2`. Prefer MCP `mcp__qmd__query` / `get` / `status` when connected; otherwise the CLI.
 
 Search this folder with qmd (not vault-wide grep):
 
 ```bash
-qmd query  "<question>" -c inv-42559-measurabl-provision-round-2
-qmd search "<keywords>" -c inv-42559-measurabl-provision-round-2
+qmd query  "<question>" -c inv-44374-measurabl-provision-round-2
+qmd search "<keywords>" -c inv-44374-measurabl-provision-round-2
 qmd get    "wiki/Open Questions.md"
 ```
 
@@ -99,7 +99,7 @@ After you add or edit any page here, reindex in the same turn:
 
 ```bash
 qmd update
-qmd embed -c inv-42559-measurabl-provision-round-2
+qmd embed -c inv-44374-measurabl-provision-round-2
 ```
 
 Or from this folder: `../_resources/scripts/qmd-sync.sh "$(pwd)"` (reads `qmd-collection`). First-time collection setup is in the project README.

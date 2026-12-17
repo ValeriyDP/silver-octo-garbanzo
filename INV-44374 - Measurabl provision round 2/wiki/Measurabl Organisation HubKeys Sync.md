@@ -2,8 +2,8 @@
 name: Measurabl Organisation HubKeys Sync
 date: 2026-12-10T12:00:00.000Z
 tags:
-  - inv-42559-measurabl-provision-round-2
-  - inv-42559
+  - inv-44374-measurabl-provision-round-2
+  - inv-44374
   - wiki
   - diagram
   - how-to
@@ -21,7 +21,7 @@ tags:
 
 The ledger is L1. The code value is `NVNM_NEXT`. The UI label is NVNM (source: `LedgerUiNames`). HubKeys are organisation scope. IO Hub Service reads them from IO Vault and signs as the organisation wallet.
 
-`OrganisationToHubProvision` and `ClientDLTTransaction` are not part of this path. IO Hub Service does not consume them in this iteration ([ADR-0001 Disable Round 1 Hub Provisioning Events](../decisions/ADR-0001%20Disable%20Round%201%20Hub%20Provisioning%20Events.md)).
+`OrganisationToHubProvision` and `ClientDLTTransaction` are not part of this path. IO Hub Service does not consume them in this iteration ([ADR-0001 Disable Round 1 Hub Provisioning Events](ADR-0001%20Disable%20Round%201%20Hub%20Provisioning%20Events.md)).
 
 ## Manual actions
 
@@ -103,8 +103,8 @@ No further customer action sits between Sync and the Synced badge. A missing tax
 
 ## Related pages
 
-- [ADR-0001 Disable Round 1 Hub Provisioning Events](../decisions/ADR-0001%20Disable%20Round%201%20Hub%20Provisioning%20Events.md)
+- [ADR-0001 Disable Round 1 Hub Provisioning Events](ADR-0001%20Disable%20Round%201%20Hub%20Provisioning%20Events.md)
 - [Deal Ledger Automation](Deal%20Ledger%20Automation.md)
 - [V2 API Deal Setup Workflow](V2%20API%20Deal%20Setup%20Workflow.md)
-- [Wiki Index](index.md)
-- [Open Questions](Open%20Questions.md)
+- [Wiki Index](INV-44374%20-%20Measurabl%20provision%20round%202/wiki/index.md)
+- [Open Questions](INV-44374%20-%20Measurabl%20provision%20round%202/wiki/Open%20Questions.md)

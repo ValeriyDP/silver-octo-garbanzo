@@ -2,8 +2,8 @@
 name: ADR-0001 Disable Round 1 Hub Provisioning Events
 date: 2026-12-10T00:00:00.000Z
 tags:
-  - inv-42559-measurabl-provision-round-2
-  - inv-42559
+  - inv-44374-measurabl-provision-round-2
+  - inv-44374
   - adr
   - architecture
 ---
@@ -14,7 +14,7 @@ tags:
 - **Date**: 2026-12-10
 - **Area**: hub-service, shared-modules
 - **Deciders**: Feature developer
-- **Related**: [Measurabl Organisation HubKeys Sync](../wiki/Measurabl%20Organisation%20HubKeys%20Sync.md)
+- **Related**: [Measurabl Organisation HubKeys Sync](Measurabl%20Organisation%20HubKeys%20Sync.md)
 
 ## Context
 
@@ -58,6 +58,6 @@ Repository `inveniam.io`. Not committed at the time of writing. Do not commit `.
 
 ## Related
 
-- [Decision register](INDEX.md)
-- [Measurabl Organisation HubKeys Sync](../wiki/Measurabl%20Organisation%20HubKeys%20Sync.md)
-- [Wiki](../wiki/index.md)
+- [Decision register](INV-44374%20-%20Measurabl%20provision%20round%202/decisions/INDEX.md)
+- [Measurabl Organisation HubKeys Sync](Measurabl%20Organisation%20HubKeys%20Sync.md)
+- [Wiki](INV-44374%20-%20Measurabl%20provision%20round%202/wiki/index.md)

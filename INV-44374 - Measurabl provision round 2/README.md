@@ -1,13 +1,13 @@
 ---
-name: INV-42559 - Measurabl provision round 2 (INV-42559)
+name: INV-44374 - Measurabl provision round 2 (INV-44374)
 date: 2026-12-10T11:57:21.406Z
 tags:
-  - inv-42559-measurabl-provision-round-2
-  - inv-42559
+  - inv-44374-measurabl-provision-round-2
+  - inv-44374
   - index
 ---
 
-# INV-42559 - Measurabl provision round 2 (INV-42559)
+# INV-44374 - Measurabl provision round 2 (INV-44374)
 
 Blank investigation workspace. Two folders, two jobs:
 
@@ -28,7 +28,7 @@ If this is unset, the agent must ask for the repo path(s) before investigating.
 
 ## Round 1
 
-`../INV-42559 - Measurabl provision` is deprecated in favour of this folder. Read it for context only. Its events are disabled in code: [ADR-0001](decisions/ADR-0001%20Disable%20Round%201%20Hub%20Provisioning%20Events.md).
+`../INV-42559 - Measurabl provision` is deprecated in favour of this folder. Read it for context only. Its events are disabled in code: [ADR-0001](ADR-0001%20Disable%20Round%201%20Hub%20Provisioning%20Events.md).
 
 ## Start here
 
@@ -42,12 +42,12 @@ If this is unset, the agent must ask for the repo path(s) before investigating.
 From this folder:
 
 ```bash
-qmd collection add "$(pwd)" --name inv-42559-measurabl-provision-round-2 --mask "**/*.md"
-qmd context add qmd://inv-42559-measurabl-provision-round-2 "INV-42559 - Measurabl provision round 2 investigation"
+qmd collection add "$(pwd)" --name inv-44374-measurabl-provision-round-2 --mask "**/*.md"
+qmd context add qmd://inv-44374-measurabl-provision-round-2 "INV-44374 - Measurabl provision round 2 investigation"
 qmd embed
 qmd update
 ```
 
-Or run `_resources/scripts/qmd-sync.sh "$(pwd)"` (reads `qmd-collection` in this folder). There are no hooks — after each page add or edit, the agent must `qmd update` and `qmd embed -c inv-42559-measurabl-provision-round-2` (or that script). Exclude `raw/` from the collection if you add it later (sources stay immutable and unindexed).
+Or run `_resources/scripts/qmd-sync.sh "$(pwd)"` (reads `qmd-collection` in this folder). There are no hooks — after each page add or edit, the agent must `qmd update` and `qmd embed -c inv-44374-measurabl-provision-round-2` (or that script). Exclude `raw/` from the collection if you add it later (sources stay immutable and unindexed).
 
 For application source (TS/JS/Python/Go), do not expand this mask. Use [Qmd Code Search](_resources/Qmd%20Code%20Search.md).

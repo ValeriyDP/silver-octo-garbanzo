@@ -2,8 +2,8 @@
 name: ADR-0002 Register NVNM L1 On Deal Creation
 date: 2026-12-11T00:00:00.000Z
 tags:
-  - inv-42559-measurabl-provision-round-2
-  - inv-42559
+  - inv-44374-measurabl-provision-round-2
+  - inv-44374
   - adr
   - architecture
 ---
@@ -14,7 +14,7 @@ tags:
 - **Date**: 2026-12-11
 - **Area**: deals-service, helm
 - **Deciders**: Feature developer
-- **Related**: [Deal Ledger Automation](../wiki/Deal%20Ledger%20Automation.md), [ADR-0001 Disable Round 1 Hub Provisioning Events](ADR-0001%20Disable%20Round%201%20Hub%20Provisioning%20Events.md)
+- **Related**: [Deal Ledger Automation](Deal%20Ledger%20Automation.md), [ADR-0001 Disable Round 1 Hub Provisioning Events](ADR-0001%20Disable%20Round%201%20Hub%20Provisioning%20Events.md)
 
 ## Context
 
@@ -45,7 +45,7 @@ On `DealCreatedEvent`, register `nvnm-next` only. Take `nvnm-next` out of every 
 - **Negative / trade-offs**: Every deal of an organisation with active NVNM L1 HubKeys spends native L1 token at creation. A ledger paused with Pause deal connections is still skipped.
 - **Follow-ups / open threads**:
   - Live: `enable_nvnm_next` is `'false'` in `helm_env_configs/apps/inveniam/configs/environments/prod.yaml`. IO Hub Service rejects `NVNM_NEXT` writes until it is `true`. Prepared, not applied.
-  - Whether NVNM L2 should also leave the shared job ([Open Questions](../wiki/Open%20Questions.md) #1).
+  - Whether NVNM L2 should also leave the shared job ([Open Questions](INV-44374%20-%20Measurabl%20provision%20round%202/wiki/Open%20Questions.md) #1).
 
 ## Affected code
 
@@ -61,7 +61,7 @@ Repository `inveniam.io`. Not committed at the time of writing. Do not commit `.
 
 ## Related
 
-- [Decision register](INDEX.md)
-- [Deal Ledger Automation](../wiki/Deal%20Ledger%20Automation.md)
-- [V2 API Deal Setup Workflow](../wiki/V2%20API%20Deal%20Setup%20Workflow.md)
-- [Wiki](../wiki/index.md)
+- [Decision register](INV-44374%20-%20Measurabl%20provision%20round%202/decisions/INDEX.md)
+- [Deal Ledger Automation](Deal%20Ledger%20Automation.md)
+- [V2 API Deal Setup Workflow](V2%20API%20Deal%20Setup%20Workflow.md)
+- [Wiki](INV-44374%20-%20Measurabl%20provision%20round%202/wiki/index.md)

@@ -2,8 +2,8 @@
 name: Open Questions
 date: 2026-12-10T11:57:21.406Z
 tags:
-  - inv-42559-measurabl-provision-round-2
-  - inv-42559
+  - inv-44374-measurabl-provision-round-2
+  - inv-44374
   - wiki
 ---
 
@@ -19,7 +19,7 @@ tags:
 
 | # | Question | Notes | Status |
 | - | -------- | ----- | ------ |
-| 1 | Skip provider `nvnm` (NVNM L2) together with `nvnm-next` in the shared bootstrap job? | `nvnm-next` is now started on deal creation and skipped by the shared job. L2 stays in the shared job. See [ADR-0002](../decisions/ADR-0002%20Register%20NVNM%20L1%20On%20Deal%20Creation.md). | open |
+| 1 | Skip provider `nvnm` (NVNM L2) together with `nvnm-next` in the shared bootstrap job? | `nvnm-next` is now started on deal creation and skipped by the shared job. L2 stays in the shared job. See [ADR-0002](ADR-0002%20Register%20NVNM%20L1%20On%20Deal%20Creation.md). | open |
 | 2 | How does an uploaded file reach NVNM without the Sync click? | Nothing creates an NVNM taxonomy on upload. The only automatic taxonomy is Metachain (`TaxonomySaga.autoSyncTaxonomyPayloads`). The V2 workflow ends at upload. | open |
 | 3 | Does a deal created through the V2 API emit `DealCreatedEvent` and start the NVNM L1 registry? | Expected, not verified. Check on the first V2 run with NVNM L1 HubKeys connected. | open |
 | 4 | Who applies `enable_nvnm_next: true` on live, and when? | Without it IO Hub Service rejects every `NVNM_NEXT` write. Prepared in [Deal Ledger Automation](Deal%20Ledger%20Automation.md), not applied. | open |
@@ -30,9 +30,9 @@ When a row becomes a decision, add the ADR and link it here. Leave the question 
 
 ## Related pages
 
-- [Wiki Index](index.md)
+- [Wiki Index](INV-44374%20-%20Measurabl%20provision%20round%202/wiki/index.md)
 - [Measurabl Organisation HubKeys Sync](Measurabl%20Organisation%20HubKeys%20Sync.md)
 - [Deal Ledger Automation](Deal%20Ledger%20Automation.md)
 - [V2 API Deal Setup Workflow](V2%20API%20Deal%20Setup%20Workflow.md)
-- [ADR-0002 Register NVNM L1 On Deal Creation](../decisions/ADR-0002%20Register%20NVNM%20L1%20On%20Deal%20Creation.md)
-- [Decision register](../decisions/INDEX.md)
+- [ADR-0002 Register NVNM L1 On Deal Creation](ADR-0002%20Register%20NVNM%20L1%20On%20Deal%20Creation.md)
+- [Decision register](INV-44374%20-%20Measurabl%20provision%20round%202/decisions/INDEX.md)

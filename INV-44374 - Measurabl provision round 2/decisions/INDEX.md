@@ -2,17 +2,17 @@
 name: Decision register
 date: 2026-12-10T11:57:21.406Z
 tags:
-  - inv-42559-measurabl-provision-round-2
-  - inv-42559
+  - inv-44374-measurabl-provision-round-2
+  - inv-44374
   - adr
   - index
 ---
 
-# Decision register — INV-42559 - Measurabl provision round 2 (INV-42559)
+# Decision register — INV-44374 - Measurabl provision round 2 (INV-44374)
 
 Architecture Decision Records for this investigation. Each note is **context → decision → consequences**.
 
-Knowledge (how it works, how-tos) lives in [wiki/index](INV-42559%20-%20Measurabl%20provision%20round%202/wiki/index.md). Cross-link when a wiki page forces a choice.
+Knowledge (how it works, how-tos) lives in [wiki/index](INV-44374%20-%20Measurabl%20provision%20round%202/wiki/index.md). Cross-link when a wiki page forces a choice.
 
 ## How to use
 
@@ -31,5 +31,5 @@ Knowledge (how it works, how-tos) lives in [wiki/index](INV-42559%20-%20Measurab
 
 ## Related
 
-- [Project README](INV-42559%20-%20Measurabl%20provision%20round%202/README.md)
-- [Wiki](INV-42559%20-%20Measurabl%20provision%20round%202/wiki/index.md)
+- [Project README](INV-44374%20-%20Measurabl%20provision%20round%202/README.md)
+- [Wiki](INV-44374%20-%20Measurabl%20provision%20round%202/wiki/index.md)

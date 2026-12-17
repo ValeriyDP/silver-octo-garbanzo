@@ -2,8 +2,8 @@
 name: Deal Ledger Automation
 date: 2026-12-11T12:40:00.000Z
 tags:
-  - inv-42559-measurabl-provision-round-2
-  - inv-42559
+  - inv-44374-measurabl-provision-round-2
+  - inv-44374
   - wiki
   - how-to
 ---
@@ -125,8 +125,8 @@ Do not commit `.gitignore` with this feature. Its working-tree change adds local
 
 ## Related pages
 
-- [ADR-0002 Register NVNM L1 On Deal Creation](../decisions/ADR-0002%20Register%20NVNM%20L1%20On%20Deal%20Creation.md)
+- [ADR-0002 Register NVNM L1 On Deal Creation](ADR-0002%20Register%20NVNM%20L1%20On%20Deal%20Creation.md)
 - [V2 API Deal Setup Workflow](V2%20API%20Deal%20Setup%20Workflow.md)
 - [Measurabl Organisation HubKeys Sync](Measurabl%20Organisation%20HubKeys%20Sync.md)
-- [Open Questions](Open%20Questions.md)
-- [Wiki Index](index.md)
+- [Open Questions](INV-44374%20-%20Measurabl%20provision%20round%202/wiki/Open%20Questions.md)
+- [Wiki Index](INV-44374%20-%20Measurabl%20provision%20round%202/wiki/index.md)
