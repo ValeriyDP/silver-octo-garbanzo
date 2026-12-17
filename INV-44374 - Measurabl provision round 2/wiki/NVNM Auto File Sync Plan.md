@@ -215,7 +215,7 @@ Steps:
 The status event is also sent when bootstrap counts change. data-room overwrites the same row each time, so repeated delivery is harmless.
 
 
-## Fix: NVNM_NEXT row in the DLT status popover (approved)
+## Fix: NVNM_NEXT row in the DLT status popover (implemented)
 The file DLT status popover lists a taxonomy only when its ledger name matches an available ledger of the deal.
 The taxonomy is stored as `NvnmNext` (lowercased `nvnmnext`); the available ledger is `nvnm-next`. Without an equivalence
 entry the NVNM_NEXT row is filtered out and only Metachain is shown, although the sync succeeded.
