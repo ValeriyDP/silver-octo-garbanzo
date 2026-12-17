@@ -13,7 +13,7 @@ tags:
 ## Context
 Deals already get an NVNM registry automatically (`DealCreatedEvent` -> `DealCreatedNvnmRegistryCommand`), gated by the per-ledger
 "Pause/Resume deal connections" flag (`config.autoDealConnectionsPaused`). Files are still anchored to NVNM only by the manual Sync button.
-Goal: files sync to NVNM automatically (like Metachain), with an org-level on/off switch per ledger (default ON, NVNM only),
+Goal: files sync to NVNM automatically (like Metachain), with an org-level on/off switch per ledger (default ON, available only for NVNM_NEXT / provider `nvnm-next`; every other ledger has no auto file sync),
 and the v2 ledgers page shows "Registry creation On/Off" and "Auto file sync On/Off" per hub key row; both toggles enabled only
 when wallet balance > 0, otherwise tooltip "Wallet balance should be positive".
 
@@ -42,9 +42,9 @@ when wallet balance > 0, otherwise tooltip "Wallet balance should be positive".
 ### 1. deals-service (setting + event)
 - New jsonb key `config.autoFileSyncPaused` (absent = ON), written like `setAutoDealConnectionsPaused` (L2179) to all org rows of the provider.
 - Routes next to pause/resume: `POST integration-settings/organisations/ledgers/:ledgerType/file-sync/pause|resume`
-  (permission `HubKeysEdit`), NVNM providers only (400 otherwise). New commands `Pause/ResumeAutoFileSyncCommand`
+  (permission `HubKeysEdit`), `NVNM_NEXT` only (400 for any other `:ledgerType`). New commands `Pause/ResumeAutoFileSyncCommand`
   in `domain/commands`, registered in `domain/commands/index.ts`, via the command factory.
-- `toResponseDto` adds `autoFileSyncPaused: boolean`; response DTO updated.
+- `toResponseDto` adds `autoFileSyncPaused: boolean` for `nvnm-next` rows only (omitted for other providers); response DTO updated.
 - New event `OrganisationLedgerAutoFileSyncUpdatedEvent { organisationId, ledgerType, providerType, autoFileSyncPaused }`
   in `shared-modules/Events/DLT/`, exported in `DLT/index.ts`, routed in `EventsConstants.ts` (`EventToMSMap` +
   `MSToEventsMap`) to `dataroom`, `hub`, `websocket_main`. Rebuild `shared-modules/Events`.
@@ -53,14 +53,14 @@ when wallet balance > 0, otherwise tooltip "Wallet balance should be positive".
 - Small read model table `organisation_ledger_auto_sync (organisation_id, ledger_type, paused, updated_at)` + migration,
   filled by an `@EventsHandler` for the new event (handler registration is required for the event to be consumed).
 - New `@Saga()` in `taxonomy.saga.ts` beside `autoSyncTaxonomyPayloads`: `FDRAutoSyncInitEvent` -> new
-  `RequestHubAutoSyncCommand`. Handler: resolve the org's NVNM ledgers that are not paused, resolve dealId + registry symbol,
+  `RequestHubAutoSyncCommand`. Handler: acts only for `NVNM_NEXT` (no other ledger is ever auto-synced by this command); skip if the org has it paused, resolve dealId + registry symbol,
   dispatch `RequestDataRoomFileTaxonomyDLTCommand({ ledgerType: NvnmNext, isHubConnected: true, symbol, autoSync: true })`
   **after** the Metachain command (same `File` aggregate; avoid `COULD_NOT_SERIALIZE`).
 - "Default ON": a deal is auto-synced when it has a row in `deal_ledger_registry` and the org has no `paused = true`
   row for that ledger. No row in `organisation_ledger_auto_sync` means ON.
 - Registry symbol (decided: event read model): for nvnm-next "register" = token deploy (`REGISTER_AS_DEPLOY_PROVIDERS`,
   tokenization-bootstrap.service.ts:76). After `HubDeployTokenSucceededCommandHandler`
-  (deals `domain/commands/hub-deploy-token-succeeded.command.ts:35`) saves success for an NVNM provider, deals emits new
+  (deals `domain/commands/hub-deploy-token-succeeded.command.ts:35`) saves success for provider `nvnm-next` only, deals emits new
   `DealLedgerRegistryReadyEvent { organisationId, dealId, ledgerType, providerType, symbol }` (symbol from saved deal config),
   routed to `dataroom`. data-room stores it in `deal_ledger_registry (deal_id, ledger_type, symbol)`.
   `RequestHubAutoSyncCommand` skips files whose deal has no registry row yet (logged, no error).
@@ -75,10 +75,10 @@ when wallet balance > 0, otherwise tooltip "Wallet balance should be positive".
   `pauseAutoFileSync / resumeAutoFileSync` (copy `pauseDealConnections` :235-253).
 - Row model: `registryCreationEnabled` (= !autoDealConnectionsPaused), `autoFileSyncEnabled`, numeric `walletBalanceValue`;
   fill in both server and pending mappings (`component.ts:219-251`, `:260-284`).
-- Two badge columns after `status`: "Registry creation" On/Off, "Auto file sync" On/Off (NVNM rows only, `-` otherwise),
+- Two badge columns after `status`: "Registry creation" On/Off, "Auto file sync" On/Off (`NVNM_NEXT` rows only, `-` for every other ledger),
   helpers `getRegistryCreationBadge`, `getAutoFileSyncBadge`.
-- Menu items Pause/Resume auto file sync (confirm modal like `onPauseDealConnections`), visibility in
-  `getLedgerActionVisibility`. When `walletBalanceValue <= 0`: registry and file-sync "Start/Resume" items disabled with
+- Menu items Pause/Resume auto file sync (confirm modal like `onPauseDealConnections`), shown only for `NVNM_NEXT` rows;
+  visibility in `getLedgerActionVisibility`. When `walletBalanceValue <= 0`: registry and file-sync "Start/Resume" items disabled with
   `[invTooltip]` "Wallet balance should be positive" (new combo: disabled `inv-menu-item` + tooltip; verify it renders).
 - Strings via `$localize` with `@@hub-integration-settings.ledger-settings.*` IDs; add units to `messages.xlf` and
   `messages.ar-AE.xlf` (run `extract-i18n`).
@@ -91,6 +91,8 @@ when wallet balance > 0, otherwise tooltip "Wallet balance should be positive".
 
 ## Decisions
 - Registry id: event read model in data-room. Balance gate: UI only. NVNM pause/resume bugs: fixed in this work.
+- Auto file sync scope: `NVNM_NEXT` only. All other ledgers (NVNM L2, Provenance, Accumulate, etc.) have no auto file sync,
+  no file-sync endpoints, no badge value and no menu items.
 
 ## Out of scope
 - Helm/base compose `INV_HUB_SERVICE_HOST` for deals (from previous investigation).
@@ -98,7 +100,7 @@ when wallet balance > 0, otherwise tooltip "Wallet balance should be positive".
 - Commits: never include `.gitignore` / `docker-compose.override.yml`.
 
 ## Verification
-- Unit: deals command/controller specs, data-room saga + command handler specs (paused / not paused / non-NVNM org /
+- Unit: deals command/controller specs, data-room saga + command handler specs (paused / not paused / non-NVNM_NEXT ledger ignored /
   no registry), v2 helper + page + API specs (`nx test hub-integration-settings`, `nx test inveniam-api`).
 - Local E2E: rebuild `shared-modules/Events`, restart `inv-deals-ms`, `inv-data-room-ms`, `inv-hub-ms`; on
   `localhost:9880/settings/blockchain/ledgers` see both badges for NVNM_NEXT; upload a file to an Active NVNM deal ->
