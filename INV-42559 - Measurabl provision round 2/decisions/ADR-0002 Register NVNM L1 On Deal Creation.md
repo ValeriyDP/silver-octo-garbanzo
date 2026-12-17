@@ -49,7 +49,7 @@ On `DealCreatedEvent`, register `nvnm-next` only. Take `nvnm-next` out of every 
 
 ## Affected code
 
-Repository `inveniam.io`. Not committed at the time of writing.
+Repository `inveniam.io`. Not committed at the time of writing. Do not commit `.gitignore` with this feature. Its working-tree change adds local-environment entries only (`tmp/*`, `graylog/*`, `data/*`, `docker-compose.override.yml`, `dev-tools/inv-floci-az/`). `docker-compose.override.yml` and `apps/metachain-service/root` are not part of this feature either.
 
 | Path | What changed |
 | ---- | ------------ |

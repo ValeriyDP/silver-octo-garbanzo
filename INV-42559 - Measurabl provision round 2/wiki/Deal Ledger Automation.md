@@ -121,6 +121,8 @@ While `ENABLE_NVNM_NEXT` is false, `LedgerIOProvider.write` rejects `NVNM_NEXT`.
 
 The deal-created registry (`DealCreatedNvnmRegistryCommand`, `subscribeForDealCreatedNvnmRegistry`, `includeNvnmNext` on `bootstrapSingleDeal`, trigger `TokenizationBootstrapTriggerEnum.dealCreated`) is in the `inveniam.io` working tree, not committed and not merged.
 
+Do not commit `.gitignore` with this feature. Its working-tree change adds local-environment entries only (`tmp/*`, `graylog/*`, `data/*`, `docker-compose.override.yml`, `dev-tools/inv-floci-az/`). `docker-compose.override.yml` and `apps/metachain-service/root` are not part of this feature either.
+
 ## Related pages
 
 - [ADR-0002 Register NVNM L1 On Deal Creation](../decisions/ADR-0002%20Register%20NVNM%20L1%20On%20Deal%20Creation.md)

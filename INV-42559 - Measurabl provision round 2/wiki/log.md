@@ -22,3 +22,4 @@ Append-only. Newest at the bottom.
 - 2026-12-17 — [Deal Ledger Automation](Deal%20Ledger%20Automation.md): `"false"` is the local Helm chart only; deployed environments are `true`. Pause deal connections. Code state. "Four ways". Production → live.
 - 2026-12-17 — [Measurabl Organisation HubKeys Sync](Measurabl%20Organisation%20HubKeys%20Sync.md): links to ADR-0001, automation and the V2 guide.
 - 2026-12-17 — [Open Questions](Open%20Questions.md): added #2–#6.
+- 2026-12-17 — [Deal Ledger Automation](Deal%20Ledger%20Automation.md) code state: `.gitignore` is not committed with this feature (local-environment entries only). Same note on ADR-0001 and ADR-0002.
