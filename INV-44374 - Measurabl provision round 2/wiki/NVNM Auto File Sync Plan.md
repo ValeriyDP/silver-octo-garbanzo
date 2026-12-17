@@ -181,6 +181,39 @@ Behaviour difference: data-room no longer waits for deals to persist the registr
 the registry and syncs files. Repeated delivery is safe: the registry row is an upsert, and files that already have an `NvnmNext`
 taxonomy are skipped.
 
+## Change: reuse `TokenizationBootstrapLedgerStatusUpdatedEvent` for the switches (approved)
+The organisation switches travel on the existing ledger status event. There is no separate automation event.
+
+```ts
+export interface TokenizationBootstrapLedgerStatusUpdatedPayload {
+  organisationId: string;
+  ledgerType: HubLedgerTypeEnum;
+  providerType: string;
+  connectionStatus: AutoDealConnectionStatus;
+  autoDealConnectionsPaused: boolean; // registry creation paused
+  dealsConnected: number;
+  issueCount: number;
+  affectedDealCount: number;
+  autoFileSyncPaused?: boolean;       // nvnm-next only; missing means false
+}
+```
+
+The field is optional, so events already in flight and every existing producer stay valid. Consumers read a missing value as `false`.
+
+Steps:
+1. Events: add `autoFileSyncPaused?: boolean` to `TokenizationBootstrapLedgerStatusUpdatedPayload`. Add `dataroom` to the event's routing
+   (`EventToMSMap`, `MSToEventsMap.dataroom`). Delete `OrganisationLedgerAutomationUpdatedEvent`, its payload, exports and map entries.
+2. deals: `emitLedgerStatusUpdatedForProvider` sets `autoFileSyncPaused` for `nvnm-next` from the same organisation row it reads
+   `autoDealConnectionsPaused` from. File-sync pause/resume call `emitLedgerStatusUpdatedForProvider`.
+   Remove `emitLedgerAutomationUpdated` and `notifyLedgerAutomationUpdated`; deal-connection pause/resume already send the status event.
+3. data-room: the switches handler listens to `TokenizationBootstrapLedgerStatusUpdatedEvent`, acts only for `NVNM_NEXT`, and stores
+   `registry_creation_paused = autoDealConnectionsPaused` and `auto_file_sync_paused = autoFileSyncPaused === true`.
+4. IO Hub Service: no handler. It does not need the switches.
+5. websockets: no new config entry; `autoFileSyncPaused` is added to the existing event's `visiblePayloadProps`.
+6. Tests updated for each step.
+
+The status event is also sent when bootstrap counts change. data-room overwrites the same row each time, so repeated delivery is harmless.
+
 ---
 
 ## Related pages
