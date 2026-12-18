@@ -51,3 +51,4 @@ Append-only. Newest at the bottom.
 - 2026-12-18 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): switches fix implemented (UUID aggregate id, `switchesUpdatedAt`, guarded upsert, migration `1794900000001`). Uncommitted.
 - 2026-12-18 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): fix for resume of registry creation skipping Coming Soon deals created during the pause (store `autoDealConnectionsPausedAt`, catch-up Active + Coming Soon since then). Approved; implementing.
 - 2026-12-18 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): resume catch-up for deals created during the pause implemented (`autoDealConnectionsPausedAt`, `findDealsForOrganisationByStatus`). Uncommitted.
+- 2026-12-18 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): catch-up query now uses `is_deleted IS NOT TRUE` (files with NULL were skipped). Uncommitted.

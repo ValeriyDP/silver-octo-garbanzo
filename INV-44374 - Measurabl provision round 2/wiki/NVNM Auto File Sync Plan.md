@@ -357,6 +357,16 @@ Tests: pause stores and keeps `autoDealConnectionsPausedAt`; resume passes it fo
 
 A failed catch-up start keeps the ledger paused with the original `autoDealConnectionsPausedAt`. Repository test: `apps/deals-service/src/core/deals/infrastructure/repositories/deal-organisation-mapping.repository.test.ts`.
 
+
+## Fix: catch-up skips files with an unset `is_deleted` (implemented)
+After a deal's registry is created, `SyncDealFilesToHubLedgerCommand` found no files (`pending: 0`) although the deal had a linked file with only a Metachain taxonomy. `DealLedgerRegistryRepository.findFileIdsWithoutLedgerTaxonomy` (`apps/data-room-service/src/data-room/hub-auto-sync/infrastructure/deal-ledger-registry.repository.ts`) filtered `f.is_deleted = false`. Files whose `is_deleted` is NULL never match.
+
+```sql
+AND f.is_deleted IS NOT TRUE
+```
+
+NULL and `false` both count as not deleted. Test: `hub-auto-sync/infrastructure/deal-ledger-registry.repository.test.ts` checks the filter.
+
 ---
 
 ## Related pages
