@@ -235,6 +235,29 @@ export const EQUIVALENT_LEDGER_NAMES: Record<string, string[]> = {
 
 Spec: `models/dlt-management.model.spec.ts` checks that `nvnmnext` and `nvnm-next` are equivalent and that NVNM L2 (`nvnm`) stays separate. The popover component has no spec of its own.
 
+## Fix: ledger row actions menu after pause or resume (implemented)
+After Pause or Resume (deal connections or auto file sync), the status chips update but the row actions menu keeps the previous items until the page is reloaded.
+The design-system `MenuTriggerForDirective` extends the Angular CDK `CdkMenuTriggerBase`. Its `getMenuContentPortal()` builds the menu portal once with the current `menuData` and rebuilds it only when the menu template changes. The trigger button survives `settingsResource.reload()`, so the menu keeps the row object from its first open.
+
+Change (inveniam-v2, `packages/browser/features/hub-integration-settings/src/lib/pages/ledger-settings-page/`), local to the page; the shared directive stays unchanged:
+
+```ts
+// ledger-settings-page.component.ts
+// The menu trigger keeps the row it got on first open; read the current one by id.
+latestRow(row: LedgerSettingsRow): LedgerSettingsRow {
+  return this.displayedSettings().find(({ id }) => id === row.id) ?? row;
+}
+```
+
+```html
+<!-- ledger-settings-page.component.html -->
+<ng-template #actions let-menuRow>
+  @let element = latestRow(menuRow);
+  @let visibility = getLedgerActionVisibility(element, nvnmNextEnabled());
+```
+
+Other `invMenuTriggerFor` menus that pass changing row data have the same behaviour. The root fix (rebuild the portal when `menuData` changes) belongs in the design system.
+
 ---
 
 ## Related pages
