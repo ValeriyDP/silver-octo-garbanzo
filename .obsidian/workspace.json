@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "INV-44374 - Measurabl provision round 2/wiki/NVNM Auto File Sync Plan.md",
+                "file": "INV-44374 - Measurabl provision round 2/wiki/Open Questions.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": true,
@@ -28,7 +28,7 @@
                 }
               },
               "icon": "lucide-file",
-              "title": "NVNM Auto File Sync Plan"
+              "title": "Open Questions"
             }
           }
         ]
@@ -90,7 +90,8 @@
       }
     ],
     "direction": "horizontal",
-    "width": 380.7265625
+    "width": 380.7265625,
+    "collapsed": true
   },
   "right": {
     "id": "4e44e29efebaa9e9",
@@ -201,11 +202,11 @@
   },
   "active": "89b9fb69a68bdea3",
   "lastOpenFiles": [
+    "INV-44374 - Measurabl provision round 2/wiki/NVNM Auto File Sync Plan.md",
     "Technical Stuff/Public API Gateway on Floci.md",
     "Technical Stuff",
     "INV-44374 - Measurabl provision round 2/wiki/NVNM Pause Period Catch-up Plan.md",
     "INV-44374 - Measurabl provision round 2/wiki/Measurabl Organisation HubKeys Sync.md",
-    "INV-44374 - Measurabl provision round 2/wiki/NVNM Auto File Sync Plan.md",
     "INV-44374 - Measurabl provision round 2/wiki/V2 API Deal Setup Workflow.md",
     "INV-44374 - Measurabl provision round 2/wiki/Deal Ledger Automation.md",
     "INV-44374 - Measurabl provision round 2/decisions/ADR-0002 Register NVNM L1 On Deal Creation.md",
