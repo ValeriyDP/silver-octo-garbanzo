@@ -47,3 +47,4 @@ Append-only. Newest at the bottom.
 - 2026-12-18 — [Open Questions](Open%20Questions.md): restored #6 with status out of scope (not related to this project).
 - 2026-12-18 — [Open Questions](Open%20Questions.md): #4 answered (DevOps applies `enable_nvnm_next` on live).
 - 2026-12-18 — [Open Questions](Open%20Questions.md): #4 answered (DevOps applies `enable_nvnm_next` on live).
+- 2026-12-18 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): fix for switches never reaching data-room (aggregate id not a UUID) plus `switchesUpdatedAt` ordering guard. Approved; implementing. [Open Questions](Open%20Questions.md): added #8, UI does not wait for data-room to apply a switch.

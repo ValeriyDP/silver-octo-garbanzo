@@ -274,6 +274,49 @@ pauseAutoFileSyncDisabledReason:
 
 The "Pause auto file sync" menu item in `pages/ledger-settings-page/ledger-settings-page.component.html` binds `[disabled]` and `[invTooltip]` to `pauseAutoFileSyncDisabledReason`. The spec `helpers/ledger-settings-actions.helpers.spec.ts` covers the disabled case.
 
+
+## Fix: switches never reach data-room (approved, implementing)
+Pausing auto file sync or registry creation is saved in deals-service, but data-room keeps syncing files. `TokenizationBootstrapLedgerStatusUpdatedEvent` is never published.
+
+`TokenizationBootstrapModel.notifyLedgerStatusUpdated` (`apps/deals-service/src/core/integration-settings/domain/models/tokenization-bootstrap.model.ts`) uses `` `${organisationId}:${providerType}` `` as the aggregate id. The event store column `aggregates.id` is `uuid`, so the insert fails (`invalid input syntax for type uuid`). `emitLedgerStatusUpdatedForProvider` catches the error and logs `failed to emit ledger status update`. data-room never stores the switches, so both count as on.
+
+Changes:
+
+1. deals-service: the aggregate id becomes `uuid()`, as `notifyConnectionIssueUpdated` in the same model already does. A fixed id per organisation and ledger is not possible: every emit builds a new model at version 0, and the second emit fails the version check.
+2. Ordering: with a new aggregate id per event, two events for one organisation and ledger are not ordered. The payload gets an optional `switchesUpdatedAt`, set by deals-service when it emits after saving a switch. data-room stores it and ignores an event older than the stored one. An event without the field is applied.
+
+```ts
+export interface TokenizationBootstrapLedgerStatusUpdatedPayload {
+  // ...existing fields
+  /** nvnm-next only. Missing means auto file sync is not paused. */
+  autoFileSyncPaused?: boolean;
+  /** ISO time deals-service emitted the switches. data-room drops an event older than the stored one. */
+  switchesUpdatedAt?: string;
+}
+```
+
+3. data-room: migration adds `switches_updated_at TIMESTAMP WITH TIME ZONE NULL` to `organisation_ledger_auto_sync`. `upsertSwitches` writes in one statement and updates an existing row only when the stored time is missing or not newer:
+
+```sql
+INSERT INTO organisation_ledger_auto_sync (organisation_id, ledger_type, registry_creation_paused, auto_file_sync_paused, switches_updated_at)
+VALUES ($1, $2, $3, $4, $5)
+ON CONFLICT (organisation_id, ledger_type) DO UPDATE SET
+  registry_creation_paused = EXCLUDED.registry_creation_paused,
+  auto_file_sync_paused = EXCLUDED.auto_file_sync_paused,
+  switches_updated_at = COALESCE(EXCLUDED.switches_updated_at, organisation_ledger_auto_sync.switches_updated_at),
+  updated_at = now()
+WHERE EXCLUDED.switches_updated_at IS NULL
+   OR organisation_ledger_auto_sync.switches_updated_at IS NULL
+   OR EXCLUDED.switches_updated_at >= organisation_ledger_auto_sync.switches_updated_at
+RETURNING organisation_id;
+```
+
+`LedgerStatusUpdatedHandler` logs `stored switches` or `ignored older switches`.
+
+Existing events checked: `TokenizationBootstrapLedgerStatusUpdatedEvent` is extended with one optional field; no new event.
+
+Tests: deals model (aggregate id is a UUID), service payload carries `switchesUpdatedAt`; data-room handler passes it and logs the ignored case.
+
 ---
 
 ## Related pages
