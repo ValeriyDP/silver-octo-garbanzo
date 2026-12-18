@@ -258,6 +258,22 @@ latestRow(row: LedgerSettingsRow): LedgerSettingsRow {
 
 Other `invMenuTriggerFor` menus that pass changing row data have the same behaviour. The root fix (rebuild the portal when `menuData` changes) belongs in the design system.
 
+## Fix: pause auto file sync while registry creation is paused (implemented)
+While registry creation is paused, the Auto file sync chip shows `Off (registry paused)`, but the menu offered an enabled "Pause auto file sync", because the item followed only the file sync switch. The item is now shown disabled with the same tooltip the Resume item already used.
+
+Change (inveniam-v2, `packages/browser/features/hub-integration-settings/src/lib/`), integration settings only:
+
+```ts
+// helpers/ledger-settings-actions.helpers.ts, getLedgerActionVisibility
+// File sync is already off while registry creation is paused.
+pauseAutoFileSyncDisabledReason:
+  fileSyncAvailable && isRegistryCreationPaused(row)
+    ? LEDGER_SETTINGS_TEXTS.resumeRegistryCreationFirst
+    : undefined,
+```
+
+The "Pause auto file sync" menu item in `pages/ledger-settings-page/ledger-settings-page.component.html` binds `[disabled]` and `[invTooltip]` to `pauseAutoFileSyncDisabledReason`. The spec `helpers/ledger-settings-actions.helpers.spec.ts` covers the disabled case.
+
 ---
 
 ## Related pages
