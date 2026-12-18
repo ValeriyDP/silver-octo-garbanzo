@@ -44,3 +44,4 @@ Append-only. Newest at the bottom.
 - 2026-12-18 — [Open Questions](Open%20Questions.md): #1 answered (NVNM L2 legacy, read-only); #4 owner DevOps; #5 marked to investigate; #7 stays open. #2 and #6 awaiting clarification.
 - 2026-12-18 — [Open Questions](Open%20Questions.md): #2 answered (auto file sync; V2 API upload uses the same path; no sync trigger or status for API clients).
 - 2026-12-18 — [Open Questions](Open%20Questions.md): removed #6 (duplicate V2 API creates) as unrelated to this project; still recorded in [V2 API Deal Setup Workflow](V2%20API%20Deal%20Setup%20Workflow.md).
+- 2026-12-18 — [Open Questions](Open%20Questions.md): restored #6 with status out of scope (not related to this project).
