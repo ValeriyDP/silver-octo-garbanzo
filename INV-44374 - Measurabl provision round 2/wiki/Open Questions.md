@@ -13,7 +13,7 @@ tags:
 
 **Sources**: [Deal Ledger Automation](Deal%20Ledger%20Automation.md); [V2 API Deal Setup Workflow](V2%20API%20Deal%20Setup%20Workflow.md).
 
-**Last updated**: 2026-12-17
+**Last updated**: 2026-12-18
 
 ---
 
@@ -25,6 +25,7 @@ tags:
 | 4 | Who applies `enable_nvnm_next: true` on live, and when? | Without it IO Hub Service rejects every `NVNM_NEXT` write. Prepared in [Deal Ledger Automation](Deal%20Ledger%20Automation.md), not applied. | open |
 | 5 | Do V2 uploads land in the bucket under `groups/<dealId>/`? | Not confirmed in the recorded run. | open |
 | 6 | Duplicate creates return `500 OptimisticConcurrencyControlError` after the first `409`. Ticket it? | The workflow reads before it creates to avoid it. | open |
+| 7 | Should "Deals connected" on the organisation ledgers page count connected deals whatever the deal status? | The count (`countConnectedDealsByProviderForOrganisation`, `apps/deals-service/src/core/integration-settings/infrastructure/repositories/deal-integration-settings.repository.ts`) needs both `config.isTokenDeployed = 'true'` and `deal.status = Active`. A deal created on onboarding stays Coming Soon, yet gets an `nvnm-next` registry (`config.symbol`, `deals.deal_symbol`) and its files are anchored, so the NVNM L1 row shows `0`. A deal with a registry is connected to the ledger regardless of its status. Options: drop the status filter and keep `isTokenDeployed` (fits every ledger), or count `config.symbol` (fits registry-only ledgers `nvnm-next`, `nvnm`, `accumulate`, `provenance`; on token ledgers a symbol precedes the token deploy). Applies to every ledger. | open |
 
 When a row becomes a decision, add the ADR and link it here. Leave the question in place with status `decided` and a link, so the wiki still explains *what we asked*.
 
