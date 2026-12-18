@@ -275,7 +275,7 @@ pauseAutoFileSyncDisabledReason:
 The "Pause auto file sync" menu item in `pages/ledger-settings-page/ledger-settings-page.component.html` binds `[disabled]` and `[invTooltip]` to `pauseAutoFileSyncDisabledReason`. The spec `helpers/ledger-settings-actions.helpers.spec.ts` covers the disabled case.
 
 
-## Fix: switches never reach data-room (approved, implementing)
+## Fix: switches never reach data-room (implemented)
 Pausing auto file sync or registry creation is saved in deals-service, but data-room keeps syncing files. `TokenizationBootstrapLedgerStatusUpdatedEvent` is never published.
 
 `TokenizationBootstrapModel.notifyLedgerStatusUpdated` (`apps/deals-service/src/core/integration-settings/domain/models/tokenization-bootstrap.model.ts`) uses `` `${organisationId}:${providerType}` `` as the aggregate id. The event store column `aggregates.id` is `uuid`, so the insert fails (`invalid input syntax for type uuid`). `emitLedgerStatusUpdatedForProvider` catches the error and logs `failed to emit ledger status update`. data-room never stores the switches, so both count as on.
@@ -316,6 +316,8 @@ RETURNING organisation_id;
 Existing events checked: `TokenizationBootstrapLedgerStatusUpdatedEvent` is extended with one optional field; no new event.
 
 Tests: deals model (aggregate id is a UUID), service payload carries `switchesUpdatedAt`; data-room handler passes it and logs the ignored case.
+
+Migration: `apps/data-room-service/src/data-room/migrations/1794900000001-add-switches-updated-at-to-organisation-ledger-auto-sync.ts`. Repository test: `hub-auto-sync/infrastructure/organisation-ledger-auto-sync.repository.test.ts`.
 
 ---
 
