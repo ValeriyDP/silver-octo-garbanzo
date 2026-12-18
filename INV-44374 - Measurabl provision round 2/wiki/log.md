@@ -40,3 +40,4 @@ Append-only. Newest at the bottom.
 - 2026-12-17 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): NVNM_NEXT DLT status row fix implemented (equivalence `nvnmnext` ↔ `nvnm-next`). Uncommitted.
 - 2026-12-18 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): fixed stale ledger row actions menu after pause/resume (page-local `latestRow`; CDK menu portal caches `menuData`). Uncommitted.
 - 2026-12-18 — [Open Questions](Open%20Questions.md): added #7, "Deals connected" counts only Active deals while onboarded deals stay Coming Soon with an NVNM L1 registry.
+- 2026-12-18 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): "Pause auto file sync" disabled with "Resume registry creation first" while registry creation is paused. Uncommitted.
