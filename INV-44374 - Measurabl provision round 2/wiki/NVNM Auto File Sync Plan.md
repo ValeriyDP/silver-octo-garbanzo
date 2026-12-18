@@ -320,7 +320,7 @@ Tests: deals model (aggregate id is a UUID), service payload carries `switchesUp
 Migration: `apps/data-room-service/src/data-room/migrations/1794900000001-add-switches-updated-at-to-organisation-ledger-auto-sync.ts`. Repository test: `hub-auto-sync/infrastructure/organisation-ledger-auto-sync.repository.test.ts`.
 
 
-## Fix: resume of registry creation registers deals created during the pause (approved, implementing)
+## Fix: resume of registry creation registers deals created during the pause (implemented)
 A deal created while NVNM L1 registry creation is paused gets no registry. On resume, `resumeAutoDealConnections` starts the catch-up through `startBootstrap`, which takes deals from `findActiveDealsForOrganisation` (`apps/deals-service/src/core/deals/infrastructure/repositories/deal-organisation-mapping.repository.ts`, `deal.status = Active`). A new deal is stored as Coming Soon, so the catch-up enqueues nothing: the deal never gets a registry and its files never reach NVNM L1.
 
 Scope: on resume, register only deals created during the pause. Older deals without a registry are not registered (each registration is a paid transaction from the organisation wallet). The Hub key upload cut-off (`HUB_KEY_UPLOAD_DEAL_CREATED_AFTER`, 1 October 2025) does not fit: it applies to Active deals only and covers almost every deal.
@@ -354,6 +354,8 @@ findDealsForOrganisationByStatus(
 After the registry is created, data-room's `HubSymbolRegisteringSucceededHandler` runs `SyncDealFilesToHubLedgerCommand`, which syncs the files uploaded during the pause.
 
 Tests: pause stores and keeps `autoDealConnectionsPausedAt`; resume passes it for `nvnm-next` and clears it; `startBootstrap` uses Active and Coming Soon with the cut-off; repository builds the status and date filter.
+
+A failed catch-up start keeps the ledger paused with the original `autoDealConnectionsPausedAt`. Repository test: `apps/deals-service/src/core/deals/infrastructure/repositories/deal-organisation-mapping.repository.test.ts`.
 
 ---
 
