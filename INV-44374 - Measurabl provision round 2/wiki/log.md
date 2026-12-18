@@ -41,3 +41,6 @@ Append-only. Newest at the bottom.
 - 2026-12-18 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): fixed stale ledger row actions menu after pause/resume (page-local `latestRow`; CDK menu portal caches `menuData`). Uncommitted.
 - 2026-12-18 — [Open Questions](Open%20Questions.md): added #7, "Deals connected" counts only Active deals while onboarded deals stay Coming Soon with an NVNM L1 registry.
 - 2026-12-18 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): "Pause auto file sync" disabled with "Resume registry creation first" while registry creation is paused. Uncommitted.
+- 2026-12-18 — [Open Questions](Open%20Questions.md): #1 answered (NVNM L2 legacy, read-only); #4 owner DevOps; #5 marked to investigate; #7 stays open. #2 and #6 awaiting clarification.
+- 2026-12-18 — [Open Questions](Open%20Questions.md): #2 answered (auto file sync; V2 API upload uses the same path; no sync trigger or status for API clients).
+- 2026-12-18 — [Open Questions](Open%20Questions.md): removed #6 (duplicate V2 API creates) as unrelated to this project; still recorded in [V2 API Deal Setup Workflow](V2%20API%20Deal%20Setup%20Workflow.md).
