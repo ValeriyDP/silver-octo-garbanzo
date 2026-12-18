@@ -49,3 +49,4 @@ Append-only. Newest at the bottom.
 - 2026-12-18 — [Open Questions](Open%20Questions.md): #4 answered (DevOps applies `enable_nvnm_next` on live).
 - 2026-12-18 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): fix for switches never reaching data-room (aggregate id not a UUID) plus `switchesUpdatedAt` ordering guard. Approved; implementing. [Open Questions](Open%20Questions.md): added #8, UI does not wait for data-room to apply a switch.
 - 2026-12-18 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): switches fix implemented (UUID aggregate id, `switchesUpdatedAt`, guarded upsert, migration `1794900000001`). Uncommitted.
+- 2026-12-18 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): fix for resume of registry creation skipping Coming Soon deals created during the pause (store `autoDealConnectionsPausedAt`, catch-up Active + Coming Soon since then). Approved; implementing.
