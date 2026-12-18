@@ -45,3 +45,4 @@ Append-only. Newest at the bottom.
 - 2026-12-18 — [Open Questions](Open%20Questions.md): #2 answered (auto file sync; V2 API upload uses the same path; no sync trigger or status for API clients).
 - 2026-12-18 — [Open Questions](Open%20Questions.md): removed #6 (duplicate V2 API creates) as unrelated to this project; still recorded in [V2 API Deal Setup Workflow](V2%20API%20Deal%20Setup%20Workflow.md).
 - 2026-12-18 — [Open Questions](Open%20Questions.md): restored #6 with status out of scope (not related to this project).
+- 2026-12-18 — [Open Questions](Open%20Questions.md): #4 answered (DevOps applies `enable_nvnm_next` on live).
