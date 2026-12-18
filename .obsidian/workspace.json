@@ -90,8 +90,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 380.7265625,
-    "collapsed": true
+    "width": 380.7265625
   },
   "right": {
     "id": "4e44e29efebaa9e9",
@@ -202,6 +201,7 @@
   },
   "active": "89b9fb69a68bdea3",
   "lastOpenFiles": [
+    "INV-44374 - Measurabl provision round 2/wiki/Bulk Anchoring Merge Notes.md",
     "INV-44374 - Measurabl provision round 2/wiki/NVNM Auto File Sync Plan.md",
     "Technical Stuff/Public API Gateway on Floci.md",
     "Technical Stuff",
@@ -233,7 +233,6 @@
     "INV-43987 - Bulk Anchoring/wiki/Azure Service Bus FIFO.md",
     "INV-43987 - Bulk Anchoring/decisions/ADR-0001 Hub Postgres Bucket.md",
     "INV-43987 - Bulk Anchoring/wiki/PR Description.md",
-    "INV-43353 - NestJS Upgrade/decisions/ADR-0001-Update NestJS.md",
     "hub-service-anchor-projector-sequence.pdf",
     "JIRA Tasks.pdf",
     "INV-43085 - Indicia Auth Investigation.zip",

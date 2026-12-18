@@ -445,3 +445,4 @@ Iterative rollout ([Azure Service Bus FIFO](Azure%20Service%20Bus%20FIFO.md), [A
 - [Bucket Pattern And Alternatives](Bucket%20Pattern%20And%20Alternatives.md) (reference, on hold)
 - [Open Questions](INV-43987%20-%20Bulk%20Anchoring/wiki/Open%20Questions.md) (reference, on hold)
 - [Code Review Plan](Code%20Review%20Plan.md)
+- [Bulk Anchoring Merge Notes](../../INV-44374%20-%20Measurabl%20provision%20round%202/wiki/Bulk%20Anchoring%20Merge%20Notes.md) (Measurabl provision round 2: merge conflicts and the handler NVNM L1 file sync needs)

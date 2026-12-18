@@ -41,3 +41,4 @@ Every page below is on hold and kept as reference.
 - [Project README](../README.md)
 - [CLAUDE](../CLAUDE.md)
 - [Decision register](../decisions/INDEX.md)
+- [Bulk Anchoring Merge Notes](../../INV-44374%20-%20Measurabl%20provision%20round%202/wiki/Bulk%20Anchoring%20Merge%20Notes.md) — Measurabl provision round 2: merging this branch, keep `PublishHubDocumentSyncingRequestedInternalHandler`

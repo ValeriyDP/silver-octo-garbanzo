@@ -21,8 +21,9 @@ The first round (`../INV-42559 - Measurabl provision`) is deprecated. Read it fo
 - [Measurabl Organisation HubKeys Sync](Measurabl%20Organisation%20HubKeys%20Sync.md) — Current organisation HubKeys path. Manual customer actions and the symbol then document sequence.
 - [Deal Ledger Automation](Deal%20Ledger%20Automation.md) — Automatic deal symbol registration. NVNM L1 starts when the deal is created. Production Helm still rejects that write.
 - [V2 API Deal Setup Workflow](V2%20API%20Deal%20Setup%20Workflow.md) — Guide: seven V2 API calls from API key to uploaded document. Portfolio, deal, storage, folder, upload, verify, gotchas, script.
-- [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md) — Proposed plan, under review: NVNM auto file sync, file sync pause/resume, registry and file sync status on the v2 hub key row. Not implemented.
+- [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md) — NVNM auto file sync, file sync pause/resume, registry and file sync status on the v2 hub key row, and the fixes found in live checks. Implemented, uncommitted.
 - [NVNM Pause Period Catch-up Plan](NVNM%20Pause%20Period%20Catch-up%20Plan.md) — Proposed next step after the auto file sync plan: on resume, ask whether to create registries and sync files for the pause period. Depends on the bulk anchoring FIFO queue. Not implemented.
+- [Bulk Anchoring Merge Notes](Bulk%20Anchoring%20Merge%20Notes.md) — Merging the bulk anchoring branch: three provider-list conflicts in IO Hub Service; keep `PublishHubDocumentSyncingRequestedInternalHandler` or NVNM L1 file sync stops.
 - [Open Questions](INV-44374%20-%20Measurabl%20provision%20round%202/wiki/Open%20Questions.md) — Questions that are not decisions yet.
 
 ## Related

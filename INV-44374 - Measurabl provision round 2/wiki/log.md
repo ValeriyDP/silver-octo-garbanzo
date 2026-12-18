@@ -52,3 +52,5 @@ Append-only. Newest at the bottom.
 - 2026-12-18 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): fix for resume of registry creation skipping Coming Soon deals created during the pause (store `autoDealConnectionsPausedAt`, catch-up Active + Coming Soon since then). Approved; implementing.
 - 2026-12-18 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): resume catch-up for deals created during the pause implemented (`autoDealConnectionsPausedAt`, `findDealsForOrganisationByStatus`). Uncommitted.
 - 2026-12-18 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): catch-up query now uses `is_deleted IS NOT TRUE` (files with NULL were skipped). Uncommitted.
+- 2026-12-18 — Wrote [Bulk Anchoring Merge Notes](Bulk%20Anchoring%20Merge%20Notes.md): merge of INV-43987-bulk-anchoring with round 2 (3 conflicts, resolution table). Index: NVNM Auto File Sync Plan marked implemented.
+- 2026-12-18 — [Bulk Anchoring Merge Notes](Bulk%20Anchoring%20Merge%20Notes.md): linked to and from the Bulk Anchoring project ([SQS FIFO Approach](../../INV-43987%20-%20Bulk%20Anchoring/wiki/SQS%20FIFO%20Approach.md), index).
