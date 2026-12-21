@@ -368,7 +368,7 @@ AND f.is_deleted IS NOT TRUE
 NULL and `false` both count as not deleted. Test: `hub-auto-sync/infrastructure/deal-ledger-registry.repository.test.ts` checks the filter.
 
 
-## Fix: Retry of an NVNM L1 connection issue does nothing (proposed)
+## Fix: Retry of an NVNM L1 connection issue does nothing (implemented)
 A failed NVNM L1 registry job keeps the hub key row in **Error** (`issueCount > 0` in `resolveAutoDealConnectionStatus`). Retry in "View connection issues" answers 202 but creates no job, and the row stays in Error.
 
 1. The UI sends `POST /new-deals/integration-settings/organisations/connection-issues/<jobId>/retry`. Response: 202 with an empty body.
@@ -388,6 +388,37 @@ Proposed fix (deals-service, small):
 - In `retryFailedJobs`, pass `includeNvnmNext: job.providerType === ProviderTypeEnum.nvnmNext` to `prepareSingleDealBootstrap`. This covers both single Retry and Retry all, since both go through it.
 - Add a unit test: retrying a failed `nvnm-next` job creates a new pending job.
 - Extra, not required: log a warning when the retry skips a deal, with the reason.
+
+Implemented in `retryFailedJobs`:
+
+```ts
+const prepared = await this.prepareSingleDealBootstrap({
+  // ...
+  trigger: TokenizationBootstrapTriggerEnum.retry,
+  runId,
+  includeNvnmNext: job.providerType === ProviderTypeEnum.nvnmNext
+});
+for (const skipped of prepared.response.skipped) {
+  logger.warn('TokenizationBootstrapService: retry skipped', {
+    organisationId, jobId, dealId, providerType, reason
+  });
+}
+```
+
+The skip warning is in scope. Tests in `tokenization-bootstrap.service.test.ts`: a failed `nvnm-next` job is retried (new pending job, batch enqueued with trigger `retry`); a skipped retry logs the warning with the reason.
+
+
+## Fix: hide "Pause auto file sync" while the ledger row is in Error (proposed)
+A row in Error (a failed registry job counted in `issueCount`, or a failed hub connection) hides "Pause deal connections", because that item needs `isConnectionActive(row)`. "Pause auto file sync" stays visible on the same row. The two pause items should behave the same.
+
+Proposed fix (inveniam-v2, `packages/browser/features/hub-integration-settings/src/lib/helpers/ledger-settings-actions.helpers.ts`):
+- In `getLedgerActionVisibility`, hide "Pause auto file sync" while the row is in Error:
+  ```ts
+  showPauseAutoFileSync:
+    fileSyncAvailable && !isAutoFileSyncPaused(row) && !isConnectionError(row),
+  ```
+- "Resume auto file sync" stays as it is.
+- Spec (`ledger-settings-actions.helpers.spec.ts`): an NVNM L1 row in Error with file sync on returns `showPauseAutoFileSync: false`; an Active row still returns `true`.
 
 ---
 
