@@ -57,3 +57,5 @@ Append-only. Newest at the bottom.
 - 2026-12-21 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): fix for Retry of an NVNM L1 connection issue doing nothing (`retryFailedJobs` does not pass `includeNvnmNext`). Proposed, awaiting review; not implemented.
 - 2026-12-21 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): Retry fix approved with the skip warning; implemented (`includeNvnmNext` on retry, `retry skipped` warning, 2 tests). Uncommitted.
 - 2026-12-21 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): hide "Pause auto file sync" while the ledger row is in Error, like "Pause deal connections". Proposed, awaiting review; not implemented.
+- 2026-12-21 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): review changed the Error-row fix to hide both Pause and Resume auto file sync. Approved; implementing.
+- 2026-12-21 — [NVNM Auto File Sync Plan](NVNM%20Auto%20File%20Sync%20Plan.md): Error-row fix implemented in inveniam-v2 (`fileSyncAvailable` excludes Error rows; spec added). Uncommitted.

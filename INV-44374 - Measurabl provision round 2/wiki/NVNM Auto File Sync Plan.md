@@ -408,17 +408,17 @@ for (const skipped of prepared.response.skipped) {
 The skip warning is in scope. Tests in `tokenization-bootstrap.service.test.ts`: a failed `nvnm-next` job is retried (new pending job, batch enqueued with trigger `retry`); a skipped retry logs the warning with the reason.
 
 
-## Fix: hide "Pause auto file sync" while the ledger row is in Error (proposed)
-A row in Error (a failed registry job counted in `issueCount`, or a failed hub connection) hides "Pause deal connections", because that item needs `isConnectionActive(row)`. "Pause auto file sync" stays visible on the same row. The two pause items should behave the same.
+## Fix: hide the auto file sync items while the ledger row is in Error (implemented)
+A row in Error (a failed registry job counted in `issueCount`, or a failed hub connection) hides "Pause deal connections", because that item needs `isConnectionActive(row)`. "Pause auto file sync" and "Resume auto file sync" stay visible on the same row. File sync items follow the same rule as the registry item.
 
 Proposed fix (inveniam-v2, `packages/browser/features/hub-integration-settings/src/lib/helpers/ledger-settings-actions.helpers.ts`):
-- In `getLedgerActionVisibility`, hide "Pause auto file sync" while the row is in Error:
+- In `getLedgerActionVisibility`, file sync items are available only while the row is not in Error:
   ```ts
-  showPauseAutoFileSync:
-    fileSyncAvailable && !isAutoFileSyncPaused(row) && !isConnectionError(row),
+  const fileSyncAvailable =
+    hubConfigured && supportsAutoFileSync(row) && !isConnectionError(row);
   ```
-- "Resume auto file sync" stays as it is.
-- Spec (`ledger-settings-actions.helpers.spec.ts`): an NVNM L1 row in Error with file sync on returns `showPauseAutoFileSync: false`; an Active row still returns `true`.
+  "Pause auto file sync" and "Resume auto file sync" are both hidden in Error.
+- Spec (`ledger-settings-actions.helpers.spec.ts`): an NVNM L1 row in Error returns `showPauseAutoFileSync: false` with file sync on and `showResumeAutoFileSync: false` with file sync paused; an Active row is unchanged.
 
 ---
 
