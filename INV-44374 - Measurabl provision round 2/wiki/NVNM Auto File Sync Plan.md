@@ -367,6 +367,28 @@ AND f.is_deleted IS NOT TRUE
 
 NULL and `false` both count as not deleted. Test: `hub-auto-sync/infrastructure/deal-ledger-registry.repository.test.ts` checks the filter.
 
+
+## Fix: Retry of an NVNM L1 connection issue does nothing (proposed)
+A failed NVNM L1 registry job keeps the hub key row in **Error** (`issueCount > 0` in `resolveAutoDealConnectionStatus`). Retry in "View connection issues" answers 202 but creates no job, and the row stays in Error.
+
+1. The UI sends `POST /new-deals/integration-settings/organisations/connection-issues/<jobId>/retry`. Response: 202 with an empty body.
+2. `TokenizationBootstrapService.retryFailedJobs` finds the failed job and calls `prepareSingleDealBootstrap` without `includeNvnmNext` (`apps/deals-service/src/core/integration-settings/application/services/tokenization-bootstrap.service.ts`).
+3. `resolveConnectedOrgLedgers` drops NVNM L1 unless that flag is set:
+   ```ts
+   // NVNM L1 registry is started from deal creation. The shared job skips it.
+   if (setting.providerType === ProviderTypeEnum.nvnmNext && !options.includeNvnmNext) {
+     return false;
+   }
+   ```
+4. No ledgers are left, so the deal is skipped ("No Hub-connected organisation ledger found…"). Nothing is logged and no job is created.
+
+Only `DealCreatedNvnmRegistryCommandHandler` passes `includeNvnmNext: true`. The retry path was not updated.
+
+Proposed fix (deals-service, small):
+- In `retryFailedJobs`, pass `includeNvnmNext: job.providerType === ProviderTypeEnum.nvnmNext` to `prepareSingleDealBootstrap`. This covers both single Retry and Retry all, since both go through it.
+- Add a unit test: retrying a failed `nvnm-next` job creates a new pending job.
+- Extra, not required: log a warning when the retry skips a deal, with the reason.
+
 ---
 
 ## Related pages
