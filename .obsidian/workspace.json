@@ -199,8 +199,9 @@
       "obsidian-git:Open Git source control": false
     }
   },
-  "active": "89b9fb69a68bdea3",
+  "active": "907b25ff5b02c848",
   "lastOpenFiles": [
+    "msr-investigation.zip",
     "INV-44374 - Measurabl provision round 2/wiki/Bulk Anchoring Merge Notes.md",
     "INV-44374 - Measurabl provision round 2/wiki/NVNM Auto File Sync Plan.md",
     "Technical Stuff/Public API Gateway on Floci.md",
@@ -232,7 +233,6 @@
     "INV-43987 - Bulk Anchoring/decisions/ADR-0014 Azure Topic Sessions For Internal FIFO.md",
     "INV-43987 - Bulk Anchoring/wiki/Azure Service Bus FIFO.md",
     "INV-43987 - Bulk Anchoring/decisions/ADR-0001 Hub Postgres Bucket.md",
-    "INV-43987 - Bulk Anchoring/wiki/PR Description.md",
     "hub-service-anchor-projector-sequence.pdf",
     "JIRA Tasks.pdf",
     "INV-43085 - Indicia Auth Investigation.zip",
