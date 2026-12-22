@@ -98,7 +98,7 @@ Your pull-request will likely not be merged unless it is covered by some form of
 - [x] I added new unit tests to cover this change
 - [ ] I believe this change is already covered by existing unit tests
 
-New / extended tests on the publishers, Internal send, sagas (`HubDocumentSyncingRequestedInternal` / `ClientDLTTransactionInternal` only), `Retryable` rethrow on sync and register, `HubConnectionOutageException`, `installHubSqsRetry`, parked-document queue, and `InternalQueueSendError` on a failed parked send.
+New / extended tests on the publishers, Internal send, sagas (`HubDocumentSyncingRequestedInternalEvent` / `ClientDLTTransactionInternalEvent` only), `Retryable` rethrow on sync and register, `HubConnectionOutageException`, `installHubSqsRetry`, parked-document queue, and `InternalQueueSendError` on a failed parked send.
 
 ---
 ### Proof of Dev K8S Deployment

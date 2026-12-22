@@ -34,7 +34,7 @@ Out of scope: legacy tokenization, every non-NVNM ledger provider, `SmartAccount
 
 The behaviour to preserve:
 
-- A regular file is copied to `HubDocumentSyncingRequestedInternal` and sent on `anchoring:org:{organisationId}`, deduplicated by `taxonomyId`.
+- A regular file is copied to `HubDocumentSyncingRequestedInternalEvent` and sent on `anchoring:org:{organisationId}`, deduplicated by `taxonomyId`.
 - `TransactionsSagas.syncDocument` listens only to that internal event.
 - No HTTP response from THE HUB, and HTTP 503 on the write, leave the command message on the queue. No `HubDocumentSyncingFailedEvent`, no Failed transaction row.
 - A credential rejection (HTTP 422 from `connect()`) and any other write error stay final.

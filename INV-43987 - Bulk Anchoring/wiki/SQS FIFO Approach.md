@@ -343,7 +343,7 @@ participant "metachain / deals\n(external consumers)" as EXT
 == Start (per file) ==
 DR -> TR : ClientDLTTransaction (public)
 TR -> EXT : public event (fanout untouched)
-TR -> FIFO : ClientDLTTransactionInternal\nMessageGroupId = wallet
+TR -> FIFO : ClientDLTTransactionInternalEvent\nMessageGroupId = wallet
 
 == Event 1: register (create registry if absent) ==
 FIFO -> SAGA : one delivery per wallet group
@@ -364,7 +364,7 @@ LEDGER --> HUB : block mined (register)
 HUB -> TR : webhook HubSymbolRegisteringSucceeded (public)
 TR -> EXT : public (deals / metachain)
 note over TR : catch the public webhook event,\nre-publish as *Internal with the wallet group
-TR -> FIFO : HubSymbolRegisteringSucceededInternal\nNEW MessageGroupId = wallet
+TR -> FIFO : HubSymbolRegisteringSucceededInternalEvent\nNEW MessageGroupId = wallet
 
 == Event 2: write the document into the registry ==
 FIFO -> SAGA : deliver internal (same wallet group)
@@ -394,9 +394,9 @@ note over DR : nothing more happens for this file
 
 | Hop | Event | In the code | Seen 2026-11-19 |
 | --- | --- | --- | --- |
-| Start | `ClientDLTTransaction` → `ClientDLTTransactionInternal`, group `anchoring:identity:{portfolioId}` | Yes. `PublishClientDltTransactionInternalHandler` sends it with `HubInternalEvents` straight to the command queue (source: `publish-client-dlt-transaction-internal.event.handler.ts`, `hub-internal-events.ts`). | Ran. Register reached NVNM. |
-| Resume | `HubSymbolRegisteringSucceededEvent` → `HubSymbolRegisteringSucceededInternal`, then `RunDocumentProvisioning` | Yes. `PublishHubSymbolRegisteringSucceededInternalHandler` sends it with `HubInternalEvents` when the success event is committed, and again if that public event arrives on the event queue. `StoreDealAnchorRegistrySaga` listens only to the internal event (source: `publish-hub-symbol-registering-succeeded-internal.event.handler.ts`, `store-deal-anchor-registry.saga.ts`). | Before this hop, the public event was stored and hub never consumed it. |
-| Regular start | `HubDocumentSyncingRequestedEvent` → `HubDocumentSyncingRequestedInternal`, group `anchoring:org:{organisationId}` | Yes. `PublishHubDocumentSyncingRequestedInternalHandler` sends it with `HubInternalEvents`. `TransactionsSagas.syncDocument` listens only to the internal event. Dedup id is `taxonomyId`. | Not exercised on a live file. |
+| Start | `ClientDLTTransaction` → `ClientDLTTransactionInternalEvent`, group `anchoring:identity:{portfolioId}` | Yes. `PublishClientDltTransactionInternalHandler` sends it with `HubInternalEvents` straight to the command queue (source: `publish-client-dlt-transaction-internal.event.handler.ts`, `hub-internal-events.ts`). | Ran. Register reached NVNM. |
+| Resume | `HubSymbolRegisteringSucceededEvent` → `HubSymbolRegisteringSucceededInternalEvent`, then `RunDocumentProvisioning` | Yes. `PublishHubSymbolRegisteringSucceededInternalHandler` sends it with `HubInternalEvents` when the success event is committed, and again if that public event arrives on the event queue. `StoreDealAnchorRegistrySaga` listens only to the internal event (source: `publish-hub-symbol-registering-succeeded-internal.event.handler.ts`, `store-deal-anchor-registry.saga.ts`). | Before this hop, the public event was stored and hub never consumed it. |
+| Regular start | `HubDocumentSyncingRequestedEvent` → `HubDocumentSyncingRequestedInternalEvent`, group `anchoring:org:{organisationId}` | Yes. `PublishHubDocumentSyncingRequestedInternalHandler` sends it with `HubInternalEvents`. `TransactionsSagas.syncDocument` listens only to the internal event. Dedup id is `taxonomyId`. | Not exercised on a live file. |
 
 The group id follows the signing wallet. A deal whose `deal_anchors` row resolves a portfolio (`resolveProvisioningPortfolioId`: its own portfolio when it has no parents, otherwise `parentPortfolioIds[0]`) uses `anchoring:identity:{portfolioId}`. A mapped deal with no portfolio uses `anchoring:org:{organisationId}`. No hub-organisation mapping, no `deal_anchors` row, or neither id: the handler does not send. Dedup id is `taxonomyId`, then `transactionId`, then the aggregate id. The public event still goes to the event store for deals.
 
@@ -418,7 +418,7 @@ What that file lost:
 
 ## Regular start
 
-A regular file starts from `HubDocumentSyncingRequestedEvent`. `PublishHubDocumentSyncingRequestedInternalHandler` copies it to `HubDocumentSyncingRequestedInternal` and sends that copy through `HubInternalEvents` straight to the command queue (source: `publish-hub-document-syncing-requested-internal.event.handler.ts`, `hub-document-syncing-requested-internal.event.ts`). `TransactionsSagas.syncDocument` listens only to the internal event and still runs `SyncDocumentCommand` (source: `transactions.sagas.ts`). The public event stays on the event store. Leaving it in the saga would sync the file twice, once outside the organisation group.
+A regular file starts from `HubDocumentSyncingRequestedEvent`. `PublishHubDocumentSyncingRequestedInternalHandler` copies it to `HubDocumentSyncingRequestedInternalEvent` and sends that copy through `HubInternalEvents` straight to the command queue (source: `publish-hub-document-syncing-requested-internal.event.handler.ts`, `hub-document-syncing-requested-internal.event.ts`). `TransactionsSagas.syncDocument` listens only to the internal event and still runs `SyncDocumentCommand` (source: `transactions.sagas.ts`). The public event stays on the event store. Leaving it in the saga would sync the file twice, once outside the organisation group.
 
 The group id is `anchoring:org:{organisationId}` from `anchoringMessageGroupId`, passed only the organisation id. The deduplication id is `taxonomyId`. No organisation id, or no taxonomy id: the handler does not send. There is no register step and no identity-wallet top-up. The document webhook stays the terminal event. NestAwsCqrs consumers are unchanged; the internal class is registered by its `@EventsHandler` and by the saga.
 

@@ -80,10 +80,10 @@ Do not build `InternalServiceBusProducer` in this release. `InternalEventProduce
 4. **`PublishInternalEventBaseHandler`**: also set `internal.context.messageGroupId`. Helper includes `servicebus`.
 
 5. **`EventToMSMap`** hub-only keys (classes stay in hub-service):
-   - `ClientDLTTransactionInternal`
-   - `HubDocumentSyncingRequestedInternal`
-   - `HubSymbolRegisteringSucceededInternal`
-   - `DocumentProvisioningRequestedInternal`
+   - `ClientDLTTransactionInternalEvent`
+   - `HubDocumentSyncingRequestedInternalEvent`
+   - `HubSymbolRegisteringSucceededInternalEvent`
+   - `DocumentProvisioningRequestedInternalEvent`
    Without these, Azure SQL filter `destinations LIKE '%hub%'` drops the copy.
 
 6. **Emulator-capable clients**: if `AZ_SERVICE_BUS_CONNECTION_STRING` is set (config or `process.env`) use `fromConnectionString`; else `DefaultAzureCredential` + `{namespace}.servicebus.windows.net`. Used by producer, consumer, admin client, Internal send. Do not log the value.
